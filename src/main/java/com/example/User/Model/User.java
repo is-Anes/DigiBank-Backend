@@ -4,6 +4,7 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.format.annotation.DateTimeFormat;
 import javax.validation.constraints.*;
 import java.util.Date;
+import java.util.List;
 
 @Document(collection = "Users")
 public class User {
@@ -40,6 +41,11 @@ public class User {
 
 
     @NotBlank
+    @NotNull(message = "role cannot be null")
+    private List<String> roles;
+
+
+    @NotBlank
     @Size(max = 50)
     @Email(message = "Email should be valid")
     private String email;
@@ -51,7 +57,7 @@ public class User {
 
 
     @DateTimeFormat(pattern="MM/dd/yyyy")
-    @NotNull(message = "Password cannot be null and should be MM/dd/yyyy") @Past
+    @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") @Past
     private Date birthDate;
 
 
@@ -59,6 +65,9 @@ public class User {
     @NotNull(message = "CIN cannot be null")
     @Size(min = 8, max = 8, message = "CIN must be 8 characters")
     private String cin;
+
+
+
 
     private boolean phoneVerified;
 
@@ -81,13 +90,23 @@ public class User {
     }
 
     // CONSTRUCTOR PARAM
-    public User(String id, @NotBlank @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotBlank @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotBlank @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String country, @NotBlank @NotNull(message = "PhoneNumber cannot be null") @Size(min = 8, max = 8, message = "phoneNumber must 8 numbers") String phoneNumber, @NotBlank @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotBlank @Size(max = 50) @Email(message = "Email should be valid") String email, @NotBlank @NotNull(message = "Password cannot be null") String password, @NotNull(message = "Password cannot be null and should be MM/dd/yyyy") @Past Date birthdate, @NotBlank @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
+    public User(String id, @NotBlank @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName,
+                @NotBlank @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName,
+                @NotBlank @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String country,
+                @NotBlank @NotNull(message = "PhoneNumber cannot be null") @Size(min = 8, max = 8, message = "phoneNumber must 8 numbers") String phoneNumber,
+                @NotBlank @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address,
+                List<String> roles, @NotBlank @Size(max = 50) @Email(message = "Email should be valid") String email,
+                @NotBlank @NotNull(message = "Password cannot be null") String password,
+                @NotNull(message = "Password cannot be null and should be MM/dd/yyyy") @Past Date birthDate,
+                @NotBlank @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin,
+                boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
         this.country = country;
         this.phoneNumber = phoneNumber;
         this.address = address;
+        this.roles = roles;
         this.email = email;
         this.password = password;
         this.birthDate = birthDate;
@@ -124,6 +143,8 @@ public class User {
     public String getAddress() {
         return address;
     }
+
+    public List<String> getRoles(){ return  roles; }
 
     public String getEmail() {
         return email;
@@ -192,6 +213,9 @@ public class User {
         this.address = address;
     }
 
+    public void setRoles(List<String> roles) { this.roles = roles; }
+
+
     public void setEmail(String email) {
         this.email = email;
     }
@@ -200,7 +224,7 @@ public class User {
         this.password = password;
     }
 
-    public void setBirthdate(Date birthdate) {
+    public void setBirthdate(Date birthDate) {
         this.birthDate = birthDate;
     }
 
