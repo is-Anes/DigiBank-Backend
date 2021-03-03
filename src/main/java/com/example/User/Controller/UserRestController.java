@@ -7,6 +7,8 @@ import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
 import java.util.*;
 
 @RestController
@@ -23,7 +25,7 @@ public class UserRestController {
    @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllUsers(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "3") int size) {
+            @RequestParam(defaultValue = "5") int size) {
        try {
             List<User> user = new ArrayList<User>();
             Pageable paging = PageRequest.of(page, size);
@@ -47,9 +49,9 @@ public class UserRestController {
 
     // Add User
     @PostMapping(value ="/save")
-    public ResponseEntity<?> saveUser(@RequestBody User user) {
+    public ResponseEntity<?> saveUser( @RequestBody User user) {
         userService.saveOrUpdateStudent(user);
-      return new ResponseEntity("User added successfully, Details :"+"\n"+user.getFirstName()+"\n"+user.getLastName()+"\n"
+      return new ResponseEntity("User added successfully, Details :"+"\n"+user.getFirstName()+"\n"+user.getNationality()+"\n"
               +user.getCin()+"\n"+user.getAddress()+"\n"+"User ID : "+user.getId(), HttpStatus.OK);
     }
 
@@ -62,6 +64,8 @@ public class UserRestController {
         User userData = userService.getUserById(id);
             return new ResponseEntity<>(userData, HttpStatus.OK);
     }
+
+
 
     // Delete User By Id//
     @DeleteMapping("/Remove/{id}")

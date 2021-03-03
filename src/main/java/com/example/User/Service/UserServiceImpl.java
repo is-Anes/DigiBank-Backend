@@ -6,17 +6,14 @@ import com.example.User.Repository.AccountRepository;
 import com.example.User.Repository.CardRepository;
 import com.example.User.Repository.UserRepository;
 import com.mongodb.MongoException;
+import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.repository.query.Param;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.RequestBody;
 
 import java.util.*;
 
@@ -37,7 +34,7 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public User saveOrUpdateStudent(User user) {
+    public User saveOrUpdateStudent(@Validated @RequestBody User user) {
         user.setPassword(this.getEncoder().encode(user.getPassword()));
         return userRepository.save(user);
     }
@@ -63,7 +60,7 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
-    public Account getAccountById(String id) {
+    public Account getAccountById(ObjectId id) {
         if(accountRepository.findById(id).isPresent())
             return accountRepository.findById(id).get();
         else{

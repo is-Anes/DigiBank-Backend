@@ -10,5 +10,7 @@ import java.util.List;
 @Repository
 public interface UserRepository extends MongoRepository<User, String>{
     Page<User> findAll(Pageable pegeable);
-//    User findByFirstname(String firstName);
+    User findByphoneNumber(String phoneNumber);
+
+
 }

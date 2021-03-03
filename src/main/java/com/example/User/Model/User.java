@@ -1,7 +1,13 @@
 package com.example.User.Model;
+import org.hibernate.validator.constraints.Length;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.format.annotation.DateTimeFormat;
+
+import javax.persistence.CascadeType;
+import javax.persistence.OneToOne;
+import javax.persistence.PrimaryKeyJoinColumn;
 import javax.validation.constraints.*;
 import java.util.Date;
 import java.util.List;
@@ -12,59 +18,55 @@ public class User {
     private String id;
 
 
-    @NotBlank
+
+
     @NotNull(message = "firstName cannot be null")
     @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters")
     private String firstName;
 
 
-    @NotBlank
     @NotNull(message = "Lastname cannot be null")
     @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters")
     private String lastName;
 
-    @NotBlank
-    @NotNull(message = "Country cannot be null")
-    @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
-    private String country;
+//    @NotBlank
+//    @NotNull(message = "Country cannot be null")
+//    @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
+    private String nationality;
 
-    @NotBlank
     @NotNull(message = "PhoneNumber cannot be null")
-    @Size(min = 8, max = 8, message = "phoneNumber must 8 numbers")
+    @Length(min = 3, max = 20,message ="La longeur doit etre min au 20 carcarteres")
     private String phoneNumber;
 
 
-    @NotBlank
     @NotNull(message = "address cannot be null")
     @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters")
     private String address;
 
-
-    @NotBlank
     @NotNull(message = "role cannot be null")
     private List<String> roles;
 
-
-    @NotBlank
     @Size(max = 50)
     @Email(message = "Email should be valid")
     private String email;
 
-
-    @NotBlank
     @NotNull(message = "Password cannot be null")
     private String password;
-
 
     @DateTimeFormat(pattern="MM/dd/yyyy")
     @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") @Past
     private Date birthDate;
 
-
-    @NotBlank
     @NotNull(message = "CIN cannot be null")
     @Size(min = 8, max = 8, message = "CIN must be 8 characters")
     private String cin;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    @PrimaryKeyJoinColumn
+    private Account account;
+
+
+
 
 
 
@@ -91,19 +93,19 @@ public class User {
 
     // CONSTRUCTOR PARAM
     public User(String id, @NotBlank @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName,
-                @NotBlank @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName,
-                @NotBlank @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String country,
-                @NotBlank @NotNull(message = "PhoneNumber cannot be null") @Size(min = 8, max = 8, message = "phoneNumber must 8 numbers") String phoneNumber,
-                @NotBlank @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address,
+                 @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName,
+                 @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality,
+                 @NotNull(message = "PhoneNumber cannot be null") @Size(min = 8, max = 8, message = "phoneNumber must 8 numbers") String phoneNumber,
+                 @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address,
                 List<String> roles, @NotBlank @Size(max = 50) @Email(message = "Email should be valid") String email,
-                @NotBlank @NotNull(message = "Password cannot be null") String password,
+                 @NotNull(message = "Password cannot be null") String password,
                 @NotNull(message = "Password cannot be null and should be MM/dd/yyyy") @Past Date birthDate,
-                @NotBlank @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin,
+                 @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, Account account,
                 boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
-        this.country = country;
+        this.nationality = nationality;
         this.phoneNumber = phoneNumber;
         this.address = address;
         this.roles = roles;
@@ -111,6 +113,7 @@ public class User {
         this.password = password;
         this.birthDate = birthDate;
         this.cin = cin;
+        this.account = account;
         this.phoneVerified = phoneVerified;
         this.mailVerified = mailVerified;
         this.acountVerified = acountVerified;
@@ -124,6 +127,7 @@ public class User {
         return id;
     }
 
+    @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters")
     public String getFirstName() {
         return firstName;
     }
@@ -132,8 +136,8 @@ public class User {
         return lastName;
     }
 
-    public String getCountry() {
-        return country;
+    public String getNationality() {
+        return nationality;
     }
 
     public String getPhoneNumber() {
@@ -182,6 +186,12 @@ public class User {
         return codePIN;
     }
 
+    public Account getAccount() {
+        return account;
+    }
+
+
+
 
 
 
@@ -201,8 +211,8 @@ public class User {
         this.lastName = lastName;
     }
 
-    public void setCountry(String country) {
-        country = country;
+    public void setNationality(String nationality) {
+        this.nationality = nationality;
     }
 
     public void setPhoneNumber(String phoneNumber) {
@@ -252,4 +262,7 @@ public class User {
         this.codePIN = codePIN;
     }
 
+    public void setAccount(Account account) {
+        this.account = account;
+    }
 }

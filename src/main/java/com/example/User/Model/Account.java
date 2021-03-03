@@ -1,7 +1,11 @@
 package com.example.User.Model;
+import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.format.annotation.DateTimeFormat;
+
+import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
+import javax.persistence.OneToOne;
 import javax.validation.constraints.*;
 import java.util.Date;
 import java.util.Random;
@@ -9,7 +13,7 @@ import java.util.Random;
 @Document(collection = "Account")
 public class Account {
     @Id
-    private String id;
+    private ObjectId id;
 
     @NotBlank
     @NotNull(message = "Account number can't be null")
@@ -20,22 +24,26 @@ public class Account {
     @NotNull(message = "Balance cannot be negative")
     private float balance;
 
+    @OneToOne
+    @MapsId
+    @JoinColumn(name= "user_id")
+    private User user;
+
 
 
     //constructor with no
     public Account() {
     }
 
-    // CONSTRUCTOR PARAM
-    public Account(String id, @NotBlank @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotBlank @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotBlank @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String country, @NotBlank @NotNull(message = "PhoneNumber cannot be null") @Size(min = 8, max = 8, message = "phoneNumber must 8 numbers") String phoneNumber, @NotBlank @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotBlank @Size(max = 50) @Email(message = "Email should be valid") String email, @NotBlank @NotNull(message = "Password cannot be null") String password, @NotNull(message = "Password cannot be null and should be MM/dd/yyyy") @Past Date birthDate, @NotBlank @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
+    public Account(ObjectId id, @NotBlank @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotBlank @NotNull(message = "Balance cannot be negative") float balance, User user) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.balance = balance;
+        this.user = user;
     }
 
-
     //GETTERS
-    public String getId() {
+    public ObjectId getId() {
         return id;
     }
 
@@ -47,16 +55,12 @@ public class Account {
         return balance;
     }
 
-
-
-
-
-
+    public User getUser() { return user; }
 
     //SETTERS
 
 
-    public void setId(String id) {
+    public void setId(ObjectId id) {
         this.id = id;
     }
 
@@ -68,6 +72,5 @@ public class Account {
         this.balance = balance;
     }
 
-
-
+    public void setUser(User user) { this.user = user; }
 }

@@ -36,6 +36,8 @@ public class Card {
     @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") @Past
     private Date dateExp;
 
+    private Account account;
+
     private boolean status;
 
     private boolean tpe;
@@ -47,17 +49,23 @@ public class Card {
     public Card() {
     }
 
-    public Card(String id, String cardNumber, String cvv,String type, Date dateExp, boolean status, boolean tpe, boolean atm, boolean onlinePayment) {
+    public Card(String id, String cardNumber, String cvv,String type, Date dateExp,Account account , boolean status, boolean tpe, boolean atm, boolean onlinePayment) {
         this.id = id;
         this.cardNumber = cardNumber;
         this.cvv = cvv;
         this.type = type;
         this.dateExp = dateExp;
+        this.account = account;
         this.status = status;
         this.tpe = tpe;
         this.atm = atm;
         this.onlinePayment = onlinePayment;
     }
+
+
+
+
+    // GETTERS
 
     public String getId() {
         return id;
@@ -95,6 +103,22 @@ public class Card {
         return onlinePayment;
     }
 
+    public Account getAccount() {
+        return account;
+    }
+
+
+
+
+
+    // SETTERS
+
+
+
+
+
+
+
     public void setId(String id) {
         this.id = id;
     }
@@ -129,5 +153,9 @@ public class Card {
 
     public void setOnlinePayment(boolean onlinePayment) {
         this.onlinePayment = onlinePayment;
+    }
+
+    public void setAccount(Account account) {
+        this.account = account;
     }
 }
