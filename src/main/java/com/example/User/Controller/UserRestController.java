@@ -50,7 +50,7 @@ public class UserRestController {
     // Add User
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveUser( @RequestBody User user) {
-        userService.saveOrUpdateStudent(user);
+        userService.saveUser(user);
       return new ResponseEntity("User added successfully, Details :"+"\n"+user.getFirstName()+"\n"+user.getNationality()+"\n"
               +user.getCin()+"\n"+user.getAddress()+"\n"+"User ID : "+user.getId(), HttpStatus.OK);
     }

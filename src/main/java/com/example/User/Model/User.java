@@ -1,14 +1,20 @@
 package com.example.User.Model;
+import org.hibernate.validator.constraints.Email;
 import org.hibernate.validator.constraints.Length;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.format.annotation.DateTimeFormat;
+import org.hibernate.validator.constraints.NotBlank;
+
 
 import javax.persistence.CascadeType;
 import javax.persistence.OneToOne;
 import javax.persistence.PrimaryKeyJoinColumn;
-import javax.validation.constraints.*;
+import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Past;
+import javax.validation.constraints.Size;
+
 import java.util.Date;
 import java.util.List;
 
@@ -21,6 +27,7 @@ public class User {
 
 
     @NotNull(message = "firstName cannot be null")
+    @NotBlank(message = "not blank")
     @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters")
     private String firstName;
 
@@ -29,9 +36,9 @@ public class User {
     @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters")
     private String lastName;
 
-//    @NotBlank
-//    @NotNull(message = "Country cannot be null")
-//    @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
+    @NotBlank
+    @NotNull(message = "Country cannot be null")
+    @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
     private String nationality;
 
     @NotNull(message = "PhoneNumber cannot be null")
@@ -61,7 +68,7 @@ public class User {
     @Size(min = 8, max = 8, message = "CIN must be 8 characters")
     private String cin;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    @OneToOne(mappedBy = "User", cascade = CascadeType.ALL)
     @PrimaryKeyJoinColumn
     private Account account;
 
@@ -127,38 +134,63 @@ public class User {
         return id;
     }
 
-    @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters")
+
+    @NotNull(message = "firstName cannot be null")
+    @NotBlank(message = "not blank")
+    @Size(min = 3, max = 20, message = "Size must be between 3 and 20 ")
     public String getFirstName() {
         return firstName;
     }
 
+
+    @NotBlank(message = "not blank")
+    @NotNull(message = "Lastname cannot be null")
+    @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters")
     public String getLastName() {
         return lastName;
     }
 
+
+
+    @NotBlank
+    @NotNull(message = "Country cannot be null")
+    @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
     public String getNationality() {
         return nationality;
     }
 
+
+
+    @NotNull(message = "PhoneNumber cannot be null")
+    @Length(min = 3, max = 20,message ="La longeur doit etre min au 20 carcarteres")
     public String getPhoneNumber() {
         return phoneNumber;
     }
 
+
+    @NotNull(message = "address cannot be null")
+    @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters")
     public String getAddress() {
         return address;
     }
 
+
+    @NotNull(message = "role cannot be null")
     public List<String> getRoles(){ return  roles; }
 
+    @NotNull(message = "Email cannot be null")
+    @Size(min = 3, max = 20, message = "email must be between 3 and 50 characters")
     public String getEmail() {
         return email;
     }
 
+    @NotNull(message = "Password cannot be null")
     public String getPassword() {
         return password;
     }
 
-    public Date getBirthdate() {
+
+    public Date getBirthDate() {
         return birthDate;
     }
 
@@ -234,7 +266,7 @@ public class User {
         this.password = password;
     }
 
-    public void setBirthdate(Date birthDate) {
+    public void setBirthDate(Date birthDate) {
         this.birthDate = birthDate;
     }
 
@@ -265,4 +297,8 @@ public class User {
     public void setAccount(Account account) {
         this.account = account;
     }
+
+
+
 }
+

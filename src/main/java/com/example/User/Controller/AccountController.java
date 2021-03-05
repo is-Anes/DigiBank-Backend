@@ -4,7 +4,6 @@ import com.example.User.Model.User;
 import com.example.User.Repository.AccountRepository;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.UserService;
-import org.bson.types.ObjectId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -60,7 +59,7 @@ public class AccountController {
 
     // Get Account By ID //
     @GetMapping(value = "getAccount/{id}")
-    public ResponseEntity<Account> getAccountBiId(@PathVariable(value = "id") ObjectId id){
+    public ResponseEntity<Account> getAccountBiId(@PathVariable(value = "id") String id){
         Account Accountdata = userService.getAccountById(id);
         return new ResponseEntity<>(Accountdata, HttpStatus.OK);
     }
@@ -68,7 +67,7 @@ public class AccountController {
 
     // Update Account //
     @PatchMapping("/Update/{id}")
-    public ResponseEntity<String> update(@RequestBody Account account, @PathVariable("id") ObjectId id){
+    public ResponseEntity<String> update(@RequestBody Account account, @PathVariable("id") String id){
         Optional<Account> dbAccount = accountRepository.findById(id);
         // Modify the values of the Ordonnance object retrieved from the database
         if(dbAccount.isPresent()){

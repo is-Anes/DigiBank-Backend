@@ -13,16 +13,18 @@ import java.util.Random;
 @Document(collection = "Account")
 public class Account {
     @Id
-    private ObjectId id;
+    private String id;
 
     @NotBlank
     @NotNull(message = "Account number can't be null")
     @Size(min = 8, max = 8, message = "Account number must be 8 characters")
     private String accountNumber;
 
+
     @NotBlank
     @NotNull(message = "Balance cannot be negative")
     private float balance;
+
 
     @OneToOne
     @MapsId
@@ -35,7 +37,7 @@ public class Account {
     public Account() {
     }
 
-    public Account(ObjectId id, @NotBlank @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotBlank @NotNull(message = "Balance cannot be negative") float balance, User user) {
+    public Account(String id, @NotBlank @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotBlank @NotNull(message = "Balance cannot be negative") float balance, User user) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.balance = balance;
@@ -43,7 +45,7 @@ public class Account {
     }
 
     //GETTERS
-    public ObjectId getId() {
+    public String getId() {
         return id;
     }
 
@@ -60,7 +62,7 @@ public class Account {
     //SETTERS
 
 
-    public void setId(ObjectId id) {
+    public void setId(String id) {
         this.id = id;
     }
 
