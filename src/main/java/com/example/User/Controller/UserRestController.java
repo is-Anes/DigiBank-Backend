@@ -2,30 +2,42 @@ package com.example.User.Controller;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.UserService;
+import io.swagger.annotations.ApiOperation;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-
-import javax.validation.Valid;
+import javax.validation.ConstraintViolationException;
 import java.util.*;
 
+@ApiOperation(value ="/api/user", tags = "Users Controller ")
 @RestController
+@Validated
 @RequestMapping("/api/user")
 public class UserRestController {
+    // AUTO WIRED START HERE
     @Autowired
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
+    // AUTO WIRED ENDS HERE
 
+    // Password Encoder
+    PasswordEncoder getEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
 
     // LIST ALL USERS
+    @ApiOperation(value = "List All Users", response = User.class)
    @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllUsers(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size) {
+    public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
        try {
             List<User> user = new ArrayList<User>();
             Pageable paging = PageRequest.of(page, size);
@@ -38,9 +50,8 @@ public class UserRestController {
             response.put("totalItems", pageTuts.getTotalElements());
             response.put("totalPages", pageTuts.getTotalPages());
             return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (Exception e) {
-           System.out.println("ahahahahahahahahha");
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        } catch (ConstraintViolationException e) {
+            return new ResponseEntity(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
@@ -48,17 +59,24 @@ public class UserRestController {
 
 
     // Add User
+    @ApiOperation(value = "Register a user", response = User.class)
     @PostMapping(value ="/save")
-    public ResponseEntity<?> saveUser( @RequestBody User user) {
-        userService.saveUser(user);
-      return new ResponseEntity("User added successfully, Details :"+"\n"+user.getFirstName()+"\n"+user.getNationality()+"\n"
-              +user.getCin()+"\n"+user.getAddress()+"\n"+"User ID : "+user.getId(), HttpStatus.OK);
+    public ResponseEntity<Map<String, Object>> saveUser( @RequestBody User user) {
+        Map<String, Object> response = new HashMap<>();
+        try{
+            this.getEncoder().encode(user.getPassword());
+            User userAdded = userRepository.save(user);
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        }catch (ConstraintViolationException e ){
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
     }
 
 
 
 
     // Get User By ID //
+    @ApiOperation(value = "Get User By ID", response = User.class)
     @GetMapping(value = "getUser/{id}")
     public ResponseEntity<User> getUserBiId(@PathVariable(value = "id") String id){
         User userData = userService.getUserById(id);
@@ -67,7 +85,9 @@ public class UserRestController {
 
 
 
+
     // Delete User By Id//
+    @ApiOperation(value = "delete User By ID", response = User.class)
     @DeleteMapping("/Remove/{id}")
     public ResponseEntity deleteUser(@PathVariable String id) throws Exception {
         userRepository.deleteById(id);
@@ -76,7 +96,10 @@ public class UserRestController {
         return new ResponseEntity<>(resp, HttpStatus.OK);
     }
 
+
+
     // Delete All Users //
+    @ApiOperation(value = "Delete All Users", response = User.class)
     @DeleteMapping("/RemoveAll")
     public ResponseEntity deleteAllUsers() throws Exception {
         userRepository.deleteAll();
@@ -85,7 +108,10 @@ public class UserRestController {
         return new ResponseEntity<>(resp, HttpStatus.OK);
     }
 
+
+
     // Update User //
+    @ApiOperation(value = "Update User By ID", response = User.class)
     @PatchMapping("/Update/{id}")
     public ResponseEntity<String> update(@RequestBody User user, @PathVariable("id") String id){
         Optional<User> dbUser = userRepository.findById(id);
@@ -103,7 +129,10 @@ public class UserRestController {
         }
     }
 
+
+
     // Count all Users //
+    @ApiOperation(value = "Count All Users", response = User.class)
     @GetMapping(value = "/Count")
     public ResponseEntity<Map<String, Object>> Count() {
         Map<String, Object> response = new HashMap<>();

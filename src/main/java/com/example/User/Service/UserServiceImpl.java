@@ -10,19 +10,16 @@ import com.example.User.Repository.UserRepository;
 import com.mongodb.MongoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.RequestBody;
 
-import javax.validation.ConstraintViolationException;
-import java.util.*;
-
+@Validated
 @Service
 public class UserServiceImpl implements UserService{
+
+    // AUTO WIRED START HERE
     @Autowired
     private UserRepository userRepository;
 
@@ -34,27 +31,14 @@ public class UserServiceImpl implements UserService{
 
     @Autowired
     private TransactionRepository transactionRepository;
+    // AUTO WIRED ENDS HERE
+
 
     @Bean
     PasswordEncoder getEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    @Override
-    public ResponseEntity<Map<String, Object>> saveUser(@RequestBody User user) {
-        Map<String, Object> response = new HashMap<>();
-           String PasswordVerif = user.getPassword();
-           if(PasswordVerif.length() < 3){
-               System.out.println("password too short");
-               response.put("Error", "Password"+PasswordVerif+" is Too Short");
-               return new ResponseEntity<>(response, HttpStatus.BAD_REQUEST);
-           }
-           else{
-               user.setPassword(this.getEncoder().encode(user.getPassword()));
-               User userAdded = userRepository.save(user);
-               return new ResponseEntity<>(response, HttpStatus.OK);
-           }
-    }
 
     @Override
     public Account SaveAccount(Account account) {

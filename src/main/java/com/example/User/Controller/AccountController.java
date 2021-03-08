@@ -4,31 +4,40 @@ import com.example.User.Model.User;
 import com.example.User.Repository.AccountRepository;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.UserService;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.ConstraintViolationException;
 import java.util.*;
 
+@ApiOperation(value ="/api/account", tags = "Account Controller ")
+@Validated
 @RestController
 @RequestMapping("/api/account")
 public class AccountController {
+    // AUTO WIRED START HERE
     @Autowired
     private UserRepository userRepository;
     @Autowired
     private AccountRepository accountRepository;
     @Autowired
     private UserService userService;
+    // AUTO WIRED ENDS HERE
+
+
+
 
    //  LIST ALL Accounts
-    @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllAccounts(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "3") int size) {
+   @ApiOperation(value = "List All Accounts", response = Account.class)
+   @GetMapping(value ="/list")
+    public ResponseEntity<Map<String, Object>> GetAllAccounts(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "3") int size) {
         try {
             List<Account> accounts = new ArrayList<Account>();
             Pageable paging = PageRequest.of(page, size);
@@ -42,22 +51,32 @@ public class AccountController {
             response.put("totalPages", pageTuts.getTotalPages());
             return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (Exception e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity<>(null, HttpStatus.BAD_REQUEST);
         }
     }
 
 
 
     // Add Account
+    @ApiOperation(value = "Add an Account", response = Account.class)
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveAccount(@RequestBody Account account) {
+        Map<String, Object> response = new HashMap<>();
+        try{
+            userService.SaveAccount(account);
+            return new ResponseEntity<>("Account added successfully !", HttpStatus.OK);
+        }catch (ConstraintViolationException e){
+            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+        }
 
-        userService.SaveAccount(account);
-        return new ResponseEntity("Account added successfully !", HttpStatus.OK);
     }
 
 
+
+
+
     // Get Account By ID //
+    @ApiOperation(value = "Get An Account By ID", response = Account.class)
     @GetMapping(value = "getAccount/{id}")
     public ResponseEntity<Account> getAccountBiId(@PathVariable(value = "id") String id){
         Account Accountdata = userService.getAccountById(id);
@@ -65,7 +84,12 @@ public class AccountController {
     }
 
 
+
+
+
+
     // Update Account //
+    @ApiOperation(value = "Update An Account", response = Account.class)
     @PatchMapping("/Update/{id}")
     public ResponseEntity<String> update(@RequestBody Account account, @PathVariable("id") String id){
         Optional<Account> dbAccount = accountRepository.findById(id);
@@ -75,10 +99,12 @@ public class AccountController {
             accountToEdit.setAccountNumber(account.getAccountNumber());
             accountToEdit.setBalance(account.getBalance());
             this.accountRepository.save(accountToEdit);
-            return ResponseEntity.ok("Account with ID " + account.getId() + " was successfully updated.");
+            return ResponseEntity.ok("Account number :  " + account.getAccountNumber() + " was successfully updated.");
         }
         else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
+
+
 }

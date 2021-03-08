@@ -1,50 +1,53 @@
 package com.example.User.Model;
+import io.swagger.annotations.ApiModelProperty;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
-
 import javax.persistence.JoinColumn;
 import javax.persistence.MapsId;
+import javax.persistence.OneToMany;
 import javax.persistence.OneToOne;
 import javax.validation.constraints.*;
-import java.util.Date;
-import java.util.Random;
 
 @Document(collection = "Account")
 public class Account {
     @Id
     private String id;
 
-    @NotBlank
+    @ApiModelProperty(notes="The number of the account", name = "Account Number", required = true)
     @NotNull(message = "Account number can't be null")
     @Size(min = 8, max = 8, message = "Account number must be 8 characters")
     private String accountNumber;
 
-
-    @NotBlank
-    @NotNull(message = "Balance cannot be negative")
+    @ApiModelProperty(notes="Account's Balance", name = "Balance", required = true)
+    @NotNull(message = "Balance must be inserted !")
     private float balance;
-
 
     @OneToOne
     @MapsId
     @JoinColumn(name= "user_id")
-    private User user;
+    @ApiModelProperty(notes="The Owner Of the Account", name = "Account's owner", required = true)
+    private ObjectId user;
 
-
+    @OneToMany
+    @MapsId
+    @ApiModelProperty(notes="Cards associated with the account", name = "cards", required = true)
+    private ObjectId card;
 
     //constructor with no
     public Account() {
     }
 
-    public Account(String id, @NotBlank @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotBlank @NotNull(message = "Balance cannot be negative") float balance, User user) {
+    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance cannot be negative") float balance, ObjectId user, ObjectId card) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.balance = balance;
         this.user = user;
+        this.card = card;
     }
 
     //GETTERS
+
     public String getId() {
         return id;
     }
@@ -57,10 +60,15 @@ public class Account {
         return balance;
     }
 
-    public User getUser() { return user; }
+    public ObjectId getUser() {
+        return user;
+    }
+
+    public ObjectId getCard() {
+        return card;
+    }
 
     //SETTERS
-
 
     public void setId(String id) {
         this.id = id;
@@ -74,5 +82,11 @@ public class Account {
         this.balance = balance;
     }
 
-    public void setUser(User user) { this.user = user; }
+    public void setUser(ObjectId user) {
+        this.user = user;
+    }
+
+    public void setCard(ObjectId card) {
+        this.card = card;
+    }
 }

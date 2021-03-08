@@ -2,9 +2,11 @@ package com.example.User.Controller;
 
 import com.example.User.Model.Account;
 import com.example.User.Model.Card;
+import com.example.User.Model.User;
 import com.example.User.Repository.CardRepository;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.UserService;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -18,15 +20,21 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@ApiOperation(value ="/api/card", tags = "Card Controller ")
 @RestController
 @RequestMapping("/api/card")
 public class CardController {
+    // AUTO WIRED START HERE
     @Autowired
     private CardRepository cardRepository;
     @Autowired
     private UserService userService;
+    // AUTO WIRED ENDS HERE
+
+
 
     // Add Account
+    @ApiOperation(value = "Add A Card", response = Card.class)
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveCard(@RequestBody Card card) {
         userService.SaveCard(card);
@@ -34,7 +42,10 @@ public class CardController {
     }
 
 
+
+
     //  LIST ALL Cards
+    @ApiOperation(value = "List All Cards", response = Card.class)
     @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllCards(
             @RequestParam(defaultValue = "0") int page,

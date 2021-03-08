@@ -2,8 +2,10 @@ package com.example.User.Controller;
 
 
 import com.example.User.Model.Transaction;
+import com.example.User.Model.User;
 import com.example.User.Repository.TransactionRepository;
 import com.example.User.Service.UserService;
+import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -17,16 +19,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@ApiOperation(value ="/api/transaction", tags = "Transactions Controller ")
 @RestController
 @RequestMapping("/api/transaction")
 public class TransactionController {
-
+    // AUTO WIRED START HERE
     @Autowired
     private TransactionRepository transactionRepository;
     @Autowired
     private UserService userService;
+    // AUTO WIRED ENDS HERE
+
 
     // Add Transaction
+    @ApiOperation(value = "Add a Transaction", response = Transaction.class)
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveCard(@RequestBody Transaction transaction) {
         userService.saveTransaction(transaction);
@@ -35,10 +41,9 @@ public class TransactionController {
 
 
     //  LIST ALL Transactions
+    @ApiOperation(value = "List All Transactions", response = Transaction.class)
     @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllCards(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "5") int size) {
+    public ResponseEntity<Map<String, Object>> GetAllCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
         try {
             List<Transaction> transaction = new ArrayList<Transaction>();
             Pageable paging = PageRequest.of(page, size);

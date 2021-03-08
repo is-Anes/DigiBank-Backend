@@ -1,10 +1,8 @@
 package com.example.User.Model;
-
-
+import io.swagger.annotations.ApiModelProperty;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.format.annotation.DateTimeFormat;
-
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Past;
@@ -16,6 +14,7 @@ public class Card {
     @Id
     private String id;
 
+    @ApiModelProperty(notes="Card Number", name = "CardNumber", required = true)
     @NotBlank
     @NotNull(message = "card number can't be null")
     @Size(min = 8, max = 8, message = "card number must be 8 characters")
@@ -23,27 +22,35 @@ public class Card {
 
 
     @NotBlank
+    @ApiModelProperty(notes="Cvv of the Card", name = "CVV", required = true)
     @NotNull(message = "card number can't be null")
     @Size(min = 3, max = 3, message = "card number must be 8 characters")
     private String cvv;
 
 
     @NotBlank
+    @ApiModelProperty(notes="The Type Of the Card , Physical or Virtual", name = "CardType", required = true)
     @NotNull(message = "Physical or Virtual")
     private String type;
 
+    @ApiModelProperty(notes="Expiration date of the card", name = "Expiration ", required = true)
     @DateTimeFormat(pattern="MM/dd/yyyy")
     @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") @Past
     private Date dateExp;
 
+    @ApiModelProperty(notes="The account that card is associated with ", name = "account", required = true)
     private Account account;
 
+    @ApiModelProperty(notes="The Card status if it's active or freezed", name = "Status", required = true)
     private boolean status;
 
+    @ApiModelProperty(notes="TPE is Activated or not", name = "TPE", required = true)
     private boolean tpe;
 
+    @ApiModelProperty(notes="ATM is Activated or not", name = "ATM", required = true)
     private boolean atm;
 
+    @ApiModelProperty(notes="Online Payment is Activated or not", name = "OnlinePayment", required = true)
     private boolean onlinePayment;
 
     public Card() {
@@ -61,8 +68,6 @@ public class Card {
         this.atm = atm;
         this.onlinePayment = onlinePayment;
     }
-
-
 
 
     // GETTERS
@@ -107,17 +112,7 @@ public class Card {
         return account;
     }
 
-
-
-
-
     // SETTERS
-
-
-
-
-
-
 
     public void setId(String id) {
         this.id = id;

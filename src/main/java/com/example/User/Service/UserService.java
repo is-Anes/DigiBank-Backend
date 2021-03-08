@@ -13,9 +13,6 @@ import java.util.List;
 import java.util.UUID;
 
 public interface UserService {
-    //Page<User> findAll(Pageable pageable);
-
-    ResponseEntity<?> saveUser(User user);
 
    Account SaveAccount(Account account);
 
@@ -23,9 +20,9 @@ public interface UserService {
 
    Transaction saveTransaction(Transaction transaction);
 
-    public User getUserById(String id);
+   public User getUserById(String id);
 
-    public Account getAccountById(String id);
+   public Account getAccountById(String id);
 
 
 

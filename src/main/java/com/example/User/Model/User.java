@@ -1,104 +1,106 @@
 package com.example.User.Model;
+import io.swagger.annotations.ApiModelProperty;
+import org.apache.commons.logging.Log;
+import org.apache.commons.logging.LogFactory;
 import org.hibernate.validator.constraints.Email;
 import org.hibernate.validator.constraints.Length;
 import org.springframework.data.annotation.Id;
-import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.hibernate.validator.constraints.NotBlank;
-
-
 import javax.persistence.CascadeType;
 import javax.persistence.OneToOne;
+import javax.persistence.PrePersist;
 import javax.persistence.PrimaryKeyJoinColumn;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Past;
 import javax.validation.constraints.Size;
-
 import java.util.Date;
 import java.util.List;
 
 @Document(collection = "Users")
 public class User {
+
+
+
+    @ApiModelProperty(notes="ID of the user")
     @Id
     private String id;
 
-
-
-
+    @ApiModelProperty(notes="first name of the user", name = "first name", required = true)
     @NotNull(message = "firstName cannot be null")
     @NotBlank(message = "not blank")
     @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters")
     private String firstName;
 
-
+    @ApiModelProperty(notes="last name of the user", name = "last name", required = true)
     @NotNull(message = "Lastname cannot be null")
     @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters")
     private String lastName;
 
+    @ApiModelProperty(notes="nationality of the user", name = "nationality", required = true)
     @NotBlank
     @NotNull(message = "Country cannot be null")
     @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
     private String nationality;
 
+    @ApiModelProperty(notes="Phone number of the user", name = "Phone number", required = true)
     @NotNull(message = "PhoneNumber cannot be null")
-    @Length(min = 3, max = 20,message ="La longeur doit etre min au 20 carcarteres")
+    @Length(min = 8, max = 8,message ="Phone Number must be 8 numbers")
     private String phoneNumber;
 
-
+    @ApiModelProperty(notes="Address of the user", name = "Address", required = true)
     @NotNull(message = "address cannot be null")
     @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters")
     private String address;
 
+    @ApiModelProperty(notes="Role of the user", name = "Role", required = true)
     @NotNull(message = "role cannot be null")
     private List<String> roles;
 
+    @ApiModelProperty(notes="Email of the user", name = "Email", required = true)
     @Size(max = 50)
     @Email(message = "Email should be valid")
     private String email;
 
+    @ApiModelProperty(notes="Password of the user", name = "Password", required = true)
     @NotNull(message = "Password cannot be null")
     private String password;
 
-    @DateTimeFormat(pattern="MM/dd/yyyy")
-    @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") @Past
+    @ApiModelProperty(notes="Birth date of the user", name = "BirthDate", required = true)
     private Date birthDate;
 
+    @ApiModelProperty(notes="CIN number of the user", name = "CIN", required = true)
     @NotNull(message = "CIN cannot be null")
     @Size(min = 8, max = 8, message = "CIN must be 8 characters")
     private String cin;
 
+    @ApiModelProperty(notes="Account associated to the user", name = "user's account ID")
     @OneToOne(mappedBy = "User", cascade = CascadeType.ALL)
     @PrimaryKeyJoinColumn
     private Account account;
 
-
-
-
-
-
-
+    @ApiModelProperty(notes="Phone Verification", name = "PhoneVerification", required = true)
     private boolean phoneVerified;
 
+    @ApiModelProperty(notes="email Verification", name = "MailVerification", required = true)
     private boolean mailVerified;
 
+    @ApiModelProperty(notes="Account Verification Verification", name = "AccountVerification")
     private boolean acountVerified;
 
+    @ApiModelProperty(notes="User's Avatar", name = "Avatar")
     private String avatar;
 
+    @ApiModelProperty(notes="PIN CODE", name = "PIN", required = true)
     private String codePIN;
 
-
-
-
-
-    //cons
-
+    //constructor empty
 
     public User() {
     }
 
     // CONSTRUCTOR PARAM
+
     public User(String id, @NotBlank @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName,
                  @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName,
                  @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality,
@@ -108,7 +110,8 @@ public class User {
                  @NotNull(message = "Password cannot be null") String password,
                 @NotNull(message = "Password cannot be null and should be MM/dd/yyyy") @Past Date birthDate,
                  @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, Account account,
-                boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
+                boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN)
+    {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -128,67 +131,41 @@ public class User {
         this.codePIN = codePIN;
     }
 
-
     //GETTERS
+
     public String getId() {
         return id;
     }
 
-
-    @NotNull(message = "firstName cannot be null")
-    @NotBlank(message = "not blank")
-    @Size(min = 3, max = 20, message = "Size must be between 3 and 20 ")
     public String getFirstName() {
         return firstName;
     }
 
-
-    @NotBlank(message = "not blank")
-    @NotNull(message = "Lastname cannot be null")
-    @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters")
     public String getLastName() {
         return lastName;
     }
 
-
-
-    @NotBlank
-    @NotNull(message = "Country cannot be null")
-    @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
     public String getNationality() {
         return nationality;
     }
 
-
-
-    @NotNull(message = "PhoneNumber cannot be null")
-    @Length(min = 3, max = 20,message ="La longeur doit etre min au 20 carcarteres")
     public String getPhoneNumber() {
         return phoneNumber;
     }
 
-
-    @NotNull(message = "address cannot be null")
-    @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters")
     public String getAddress() {
         return address;
     }
 
-
-    @NotNull(message = "role cannot be null")
     public List<String> getRoles(){ return  roles; }
 
-    @NotNull(message = "Email cannot be null")
-    @Size(min = 3, max = 20, message = "email must be between 3 and 50 characters")
     public String getEmail() {
         return email;
     }
 
-    @NotNull(message = "Password cannot be null")
     public String getPassword() {
         return password;
     }
-
 
     public Date getBirthDate() {
         return birthDate;
@@ -222,14 +199,7 @@ public class User {
         return account;
     }
 
-
-
-
-
-
-
     //SETTERS
-
 
     public void setId(String id) {
         this.id = id;
@@ -256,7 +226,6 @@ public class User {
     }
 
     public void setRoles(List<String> roles) { this.roles = roles; }
-
 
     public void setEmail(String email) {
         this.email = email;
@@ -297,7 +266,6 @@ public class User {
     public void setAccount(Account account) {
         this.account = account;
     }
-
 
 
 }

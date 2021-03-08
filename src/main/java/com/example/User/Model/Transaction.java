@@ -1,5 +1,6 @@
 package com.example.User.Model;
 
+import io.swagger.annotations.ApiModelProperty;
 import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -14,14 +15,19 @@ public class Transaction {
     @Id
     private String id;
 
+    @ApiModelProperty(notes="Sender's Account ID", name = "SENDER", required = true)
     private Account senderAccount;
 
+    @ApiModelProperty(notes="Receiver's Account ID", name = "RECEIVER", required = true)
     private Account receiverAccount;
 
+    @ApiModelProperty(notes="Transaction Date", name = "TranscationDate", required = true)
     @DateTimeFormat(pattern="MM/dd/yyyy")
     @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy")
     private Date transactionDate;
 
+    @ApiModelProperty(notes="The Amount Of Money Sent", name = "AmountSent", required = true)
+    @NotNull(message = "A transaction amount cannot be null")
     float amountSent;
 
     public Transaction() {
