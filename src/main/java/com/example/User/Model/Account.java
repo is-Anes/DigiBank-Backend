@@ -23,6 +23,9 @@ public class Account {
     @NotNull(message = "Balance must be inserted !")
     private float balance;
 
+    @NotNull(message = "Branch ID must be inserted !")
+    private ObjectId branch;
+
     @OneToOne
     @MapsId
     @JoinColumn(name= "user_id")
@@ -38,10 +41,11 @@ public class Account {
     public Account() {
     }
 
-    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance cannot be negative") float balance, ObjectId user, ObjectId card) {
+    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance must be inserted !") float balance, @NotNull(message = "Branch ID must be inserted !") ObjectId branch, ObjectId user, ObjectId card) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.balance = balance;
+        this.branch = branch;
         this.user = user;
         this.card = card;
     }
@@ -64,6 +68,10 @@ public class Account {
         return user;
     }
 
+    public ObjectId getBranch() {
+        return branch;
+    }
+
     public ObjectId getCard() {
         return card;
     }
@@ -84,6 +92,10 @@ public class Account {
 
     public void setUser(ObjectId user) {
         this.user = user;
+    }
+
+    public void setBranch(ObjectId branch) {
+        this.branch = branch;
     }
 
     public void setCard(ObjectId card) {

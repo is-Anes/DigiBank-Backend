@@ -1,5 +1,6 @@
 package com.example.User.Model;
 import io.swagger.annotations.ApiModelProperty;
+import org.bson.types.ObjectId;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -28,6 +29,11 @@ public class Card {
     private String cvv;
 
 
+    @ApiModelProperty(notes="Balance to insert in card ", name = "Balance", required = true)
+    @NotNull(message = "card number can't be null")
+    private float balance;
+
+
     @NotBlank
     @ApiModelProperty(notes="The Type Of the Card , Physical or Virtual", name = "CardType", required = true)
     @NotNull(message = "Physical or Virtual")
@@ -38,8 +44,7 @@ public class Card {
     @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") @Past
     private Date dateExp;
 
-    @ApiModelProperty(notes="The account that card is associated with ", name = "account", required = true)
-    private Account account;
+
 
     @ApiModelProperty(notes="The Card status if it's active or freezed", name = "Status", required = true)
     private boolean status;
@@ -56,13 +61,13 @@ public class Card {
     public Card() {
     }
 
-    public Card(String id, String cardNumber, String cvv,String type, Date dateExp,Account account , boolean status, boolean tpe, boolean atm, boolean onlinePayment) {
+    public Card(String id, @NotBlank @NotNull(message = "card number can't be null") @Size(min = 8, max = 8, message = "card number must be 8 characters") String cardNumber, @NotBlank @NotNull(message = "card number can't be null") @Size(min = 3, max = 3, message = "card number must be 8 characters") String cvv, @NotNull(message = "card number can't be null") float balance, @NotBlank @NotNull(message = "Physical or Virtual") String type, @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") @Past Date dateExp, boolean status, boolean tpe, boolean atm, boolean onlinePayment) {
         this.id = id;
         this.cardNumber = cardNumber;
         this.cvv = cvv;
+        this.balance = balance;
         this.type = type;
         this.dateExp = dateExp;
-        this.account = account;
         this.status = status;
         this.tpe = tpe;
         this.atm = atm;
@@ -108,8 +113,8 @@ public class Card {
         return onlinePayment;
     }
 
-    public Account getAccount() {
-        return account;
+    public float getBalance() {
+        return balance;
     }
 
     // SETTERS
@@ -150,7 +155,7 @@ public class Card {
         this.onlinePayment = onlinePayment;
     }
 
-    public void setAccount(Account account) {
-        this.account = account;
+    public void setBalance(float balance) {
+        this.balance = balance;
     }
 }

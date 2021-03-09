@@ -1,12 +1,7 @@
 package com.example.User.Service;
-import com.example.User.Model.Account;
-import com.example.User.Model.Card;
-import com.example.User.Model.Transaction;
-import com.example.User.Model.User;
-import com.example.User.Repository.AccountRepository;
-import com.example.User.Repository.CardRepository;
-import com.example.User.Repository.TransactionRepository;
-import com.example.User.Repository.UserRepository;
+import com.example.User.Controller.BankController;
+import com.example.User.Model.*;
+import com.example.User.Repository.*;
 import com.mongodb.MongoException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -31,6 +26,12 @@ public class UserServiceImpl implements UserService{
 
     @Autowired
     private TransactionRepository transactionRepository;
+
+    @Autowired
+    private BranchRepository branchRepository;
+
+    @Autowired
+    private BankRepository bankRepository;
     // AUTO WIRED ENDS HERE
 
 
@@ -49,6 +50,8 @@ public class UserServiceImpl implements UserService{
     public Card SaveCard(Card card) {
         return cardRepository.save(card);
     }
+
+
 
     @Override
     public Transaction saveTransaction(Transaction transaction) {
@@ -72,6 +75,16 @@ public class UserServiceImpl implements UserService{
         else{
             throw new MongoException("Record not Found");
         }
+    }
+
+    @Override
+    public Branch saveBranch(Branch branch) {
+        return  branchRepository.save(branch);
+    }
+
+    @Override
+    public Bank saveBank(Bank bank) {
+       return bankRepository.save(bank);
     }
 
 

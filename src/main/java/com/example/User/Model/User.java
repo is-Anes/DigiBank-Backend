@@ -28,7 +28,6 @@ public class User {
 
     @ApiModelProperty(notes="first name of the user", name = "first name", required = true)
     @NotNull(message = "firstName cannot be null")
-    @NotBlank(message = "not blank")
     @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters")
     private String firstName;
 

@@ -47,9 +47,7 @@ public class CardController {
     //  LIST ALL Cards
     @ApiOperation(value = "List All Cards", response = Card.class)
     @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllCards(
-            @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "3") int size) {
+    public ResponseEntity<Map<String, Object>> GetAllCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
         try {
             List<Card> cards = new ArrayList<Card>();
             Pageable paging = PageRequest.of(page, size);

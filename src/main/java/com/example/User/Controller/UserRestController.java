@@ -9,14 +9,18 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import javax.validation.ConstraintViolationException;
+import javax.validation.Valid;
 import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
-@ApiOperation(value ="/api/user", tags = "Users Controller ")
+@ApiOperation(value ="/api/user", tags = "Users Controller")
 @RestController
 @Validated
 @RequestMapping("/api/user")
@@ -29,12 +33,12 @@ public class UserRestController {
     // AUTO WIRED ENDS HERE
 
     // Password Encoder
-    PasswordEncoder getEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
 
     // LIST ALL USERS
+   // @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('USER') ")
     @ApiOperation(value = "List All Users", response = User.class)
    @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
@@ -45,7 +49,7 @@ public class UserRestController {
             pageTuts = userRepository.findAll(paging);
             user = pageTuts.getContent();
             Map<String, Object> response = new HashMap<>();
-            response.put("tutorials", user);
+            response.put("User Detail", user);
             response.put("currentPage", pageTuts.getNumber());
             response.put("totalItems", pageTuts.getTotalElements());
             response.put("totalPages", pageTuts.getTotalPages());
@@ -59,17 +63,40 @@ public class UserRestController {
 
 
     // Add User
+
     @ApiOperation(value = "Register a user", response = User.class)
     @PostMapping(value ="/save")
-    public ResponseEntity<Map<String, Object>> saveUser( @RequestBody User user) {
+    public ResponseEntity<Map<String, Object>> saveUser(@Validated @RequestBody User user) {
         Map<String, Object> response = new HashMap<>();
-        try{
-            this.getEncoder().encode(user.getPassword());
-            User userAdded = userRepository.save(user);
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        }catch (ConstraintViolationException e ){
-            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
-        }
+
+            if(user.getPassword().length()<8){
+                return new ResponseEntity("Password too Short, For Security reasons, Password must have a minimum of \n" +
+                        "- 8 characters \n" +
+                        "- Upper case \n- numbers \n- special characters", HttpStatus.BAD_REQUEST);
+            }else{
+                try {
+                    Pattern p = Pattern.compile("[^A-Za-z0-9]");
+                    Matcher m = p.matcher(user.getPassword());
+                    boolean b = m.find();
+                    if (b) {
+                        try{
+                            user.setPassword(passwordEncoder.encode(user.getPassword()));
+                            User userAdded = userRepository.save(user);
+                            return new ResponseEntity("User " + user.getFirstName() + " Registered with id: " + userAdded.getId() + " Password " +
+                                    "encoded successfully", HttpStatus.OK);
+                        }catch (ConstraintViolationException e){
+                            return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+                        }
+                    }else{
+                        return new ResponseEntity("Password Must Contain :\n" +
+                                "* Upper case(s)\n* Number(s)\n* Special Character(s)", HttpStatus.BAD_REQUEST);
+                    }
+                } catch (ConstraintViolationException e) {
+                    return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
+                }
+            }
+
+
     }
 
 

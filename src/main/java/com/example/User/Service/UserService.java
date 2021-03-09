@@ -1,9 +1,6 @@
 package com.example.User.Service;
 
-import com.example.User.Model.Account;
-import com.example.User.Model.Card;
-import com.example.User.Model.Transaction;
-import com.example.User.Model.User;
+import com.example.User.Model.*;
 import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +20,10 @@ public interface UserService {
    public User getUserById(String id);
 
    public Account getAccountById(String id);
+
+   Branch saveBranch(Branch branch);
+
+   Bank saveBank(Bank bank);
 
 
 
