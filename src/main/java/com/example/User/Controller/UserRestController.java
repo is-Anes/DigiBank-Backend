@@ -101,6 +101,7 @@ public class UserRestController {
 
 
     // Get User By ID //
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Get User By ID", response = User.class)
     @GetMapping(value = "getUser/{id}")
     public ResponseEntity<User> getUserBiId(@PathVariable(value = "id") String id){
@@ -112,6 +113,7 @@ public class UserRestController {
 
 
     // Delete User By Id//
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "delete User By ID", response = User.class)
     @DeleteMapping("/Remove/{id}")
     public ResponseEntity deleteUser(@PathVariable String id) throws Exception {
@@ -124,6 +126,7 @@ public class UserRestController {
 
 
     // Delete All Users //
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Delete All Users", response = User.class)
     @DeleteMapping("/RemoveAll")
     public ResponseEntity deleteAllUsers() throws Exception {
@@ -136,6 +139,7 @@ public class UserRestController {
 
 
     // Update User //
+    @PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Update User By ID", response = User.class)
     @PatchMapping("/Update/{id}")
     public ResponseEntity<String> update(@RequestBody User user, @PathVariable("id") String id){
@@ -157,6 +161,7 @@ public class UserRestController {
 
 
     // Count all Users //
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Count All Users", response = User.class)
     @GetMapping(value = "/Count")
     public ResponseEntity<Map<String, Object>> Count() {

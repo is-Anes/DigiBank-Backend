@@ -13,6 +13,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -33,7 +34,8 @@ public class CardController {
 
 
 
-    // Add Account
+    // Add CARD
+    @PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Add A Card", response = Card.class)
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveCard(@RequestBody Card card) {
@@ -45,6 +47,7 @@ public class CardController {
 
 
     //  LIST ALL Cards
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "List All Cards", response = Card.class)
     @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {

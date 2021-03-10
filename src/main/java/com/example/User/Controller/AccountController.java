@@ -11,6 +11,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -35,6 +36,7 @@ public class AccountController {
 
 
    //  LIST ALL Accounts
+   @PreAuthorize("hasAuthority('ADMIN')")
    @ApiOperation(value = "List All Accounts", response = Account.class)
    @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllAccounts(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "3") int size) {
@@ -58,6 +60,7 @@ public class AccountController {
 
 
     // Add Account
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Add an Account", response = Account.class)
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveAccount(@Validated @RequestBody Account account) {
@@ -76,6 +79,7 @@ public class AccountController {
 
 
     // Get Account By ID //
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Get An Account By ID", response = Account.class)
     @GetMapping(value = "getAccount/{id}")
     public ResponseEntity<Account> getAccountBiId(@PathVariable(value = "id") String id){
@@ -89,6 +93,7 @@ public class AccountController {
 
 
     // Update Account //
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Update An Account", response = Account.class)
     @PatchMapping("/Update/{id}")
     public ResponseEntity<String> update(@RequestBody Account account, @PathVariable("id") String id){
