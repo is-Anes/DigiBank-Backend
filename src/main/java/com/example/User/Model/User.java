@@ -17,6 +17,7 @@ import javax.validation.constraints.Size;
 import java.util.Date;
 import java.util.List;
 
+
 @Document(collection = "Users")
 public class User {
 
@@ -54,7 +55,7 @@ public class User {
 
     @ApiModelProperty(notes="Role of the user", name = "Role", required = true)
     @NotNull(message = "role cannot be null")
-    private List<String> roles;
+    private String roles;
 
     @ApiModelProperty(notes="Email of the user", name = "Email", required = true)
     @Size(max = 50)
@@ -100,17 +101,7 @@ public class User {
 
     // CONSTRUCTOR PARAM
 
-    public User(String id, @NotBlank @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName,
-                 @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName,
-                 @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality,
-                 @NotNull(message = "PhoneNumber cannot be null") @Size(min = 8, max = 8, message = "phoneNumber must 8 numbers") String phoneNumber,
-                 @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address,
-                List<String> roles, @NotBlank @Size(max = 50) @Email(message = "Email should be valid") String email,
-                 @NotNull(message = "Password cannot be null") String password,
-                @NotNull(message = "Password cannot be null and should be MM/dd/yyyy") @Past Date birthDate,
-                 @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, Account account,
-                boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN)
-    {
+    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, @NotNull(message = "Password cannot be null") String password, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, Account account, boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -129,6 +120,7 @@ public class User {
         this.avatar = avatar;
         this.codePIN = codePIN;
     }
+
 
     //GETTERS
 
@@ -156,7 +148,9 @@ public class User {
         return address;
     }
 
-    public List<String> getRoles(){ return  roles; }
+    public String getRoles() {
+        return roles;
+    }
 
     public String getEmail() {
         return email;
@@ -224,7 +218,9 @@ public class User {
         this.address = address;
     }
 
-    public void setRoles(List<String> roles) { this.roles = roles; }
+    public void setRoles(String roles) {
+        this.roles = roles;
+    }
 
     public void setEmail(String email) {
         this.email = email;

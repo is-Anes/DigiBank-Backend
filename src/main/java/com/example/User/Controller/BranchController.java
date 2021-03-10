@@ -1,7 +1,6 @@
 package com.example.User.Controller;
 
 import com.example.User.Model.Branch;
-import com.example.User.Model.Card;
 import com.example.User.Repository.BranchRepository;
 import com.example.User.Service.UserService;
 import io.swagger.annotations.ApiOperation;
@@ -35,14 +34,15 @@ public class BranchController {
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveBranch(@RequestBody Branch branch) {
         userService.saveBranch(branch);
-        return new ResponseEntity("Card added successfully !", HttpStatus.OK);
+        return new ResponseEntity("Branch added successfully \n Address:  "+branch.getAddress()+", belongs to Bank with ID " +
+                branch.getBankId()+"\n Opens at : "+branch.getOpenAt()+"\n Closes At : "+branch.getCloseAt(), HttpStatus.OK);
     }
 
 
     //  LIST ALL Branchs
     @ApiOperation(value = "List All Branchs", response = Branch.class)
     @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
+    public ResponseEntity<Map<String, Object>> GetAllBranches(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
         try {
             List<Branch> branch = new ArrayList<Branch>();
             Pageable paging = PageRequest.of(page, size);

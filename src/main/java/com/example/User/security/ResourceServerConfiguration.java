@@ -19,6 +19,6 @@ public class ResourceServerConfiguration extends ResourceServerConfigurerAdapter
 
 	@Override
 	public void configure(HttpSecurity http) throws Exception {
-		http.csrf().disable().authorizeRequests().antMatchers("/api/user/list").permitAll();
+		http.csrf().disable().authorizeRequests().antMatchers("/api/user/save").permitAll();
 	}
 }

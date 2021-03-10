@@ -9,7 +9,6 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
-
 import java.util.ArrayList;
 import java.util.Collection;
 
@@ -19,23 +18,23 @@ public class CustomUserDetailsService implements UserDetailsService {
 	@Autowired
 	UserRepository userRepository;
 
-	@Override
+
+
 	public UserDetails loadUserByUsername(String firstName) throws UsernameNotFoundException {
-		User dbUser = this.userRepository.findByFirstName(firstName);
+		User dbUser = userRepository.findByfirstName(firstName);
+
 		if (dbUser != null) {
 			Collection<GrantedAuthority> grantedAuthorities = new ArrayList<>();
-			
-			for (String role : dbUser.getRoles()) {
-				GrantedAuthority authority = new SimpleGrantedAuthority(role);
+
+				GrantedAuthority authority = new SimpleGrantedAuthority(dbUser.getRoles());
 				grantedAuthorities.add(authority);
-			}
-					
 			org.springframework.security.core.userdetails.User user = new org.springframework.security.core.userdetails.User(
-					dbUser.getPhoneNumber(), dbUser.getPassword(), grantedAuthorities);
+					dbUser.getFirstName(), dbUser.getPassword(), grantedAuthorities);
 			return user;
 		} else {
-			throw new UsernameNotFoundException(String.format("User '%s' not found ",firstName));
+			throw new UsernameNotFoundException(String.format("User '%s' not found", firstName));
 		}
 	}
+
 
 }

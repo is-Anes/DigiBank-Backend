@@ -60,10 +60,10 @@ public class AccountController {
     // Add Account
     @ApiOperation(value = "Add an Account", response = Account.class)
     @PostMapping(value ="/save")
-    public ResponseEntity<?> saveAccount(@RequestBody Account account) {
+    public ResponseEntity<?> saveAccount(@Validated @RequestBody Account account) {
         Map<String, Object> response = new HashMap<>();
         try{
-            userService.SaveAccount(account);
+            accountRepository.save(account);
             return new ResponseEntity<>("Account added successfully !", HttpStatus.OK);
         }catch (ConstraintViolationException e){
             return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);

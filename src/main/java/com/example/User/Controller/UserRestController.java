@@ -10,12 +10,10 @@ import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import javax.validation.ConstraintViolationException;
-import javax.validation.Valid;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -38,7 +36,7 @@ public class UserRestController {
 
 
     // LIST ALL USERS
-   // @PreAuthorize("hasAuthority('ADMIN') or hasAuthority('USER') ")
+    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "List All Users", response = User.class)
    @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {

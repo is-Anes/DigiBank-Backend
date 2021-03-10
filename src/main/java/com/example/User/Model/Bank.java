@@ -14,15 +14,14 @@ public class Bank {
     private String id;
 
     @ApiModelProperty(notes="CommercialName", name = "CommercialName", required = true)
-    private String CommercialName;
-
+    private String commercialName;
 
     public Bank() {
     }
 
-    public Bank(String id, String commercialName, ObjectId branch) {
+    public Bank(String id, String commercialName) {
         this.id = id;
-        CommercialName = commercialName;
+        this.commercialName = commercialName;
     }
 
     public String getId() {
@@ -30,16 +29,14 @@ public class Bank {
     }
 
     public String getCommercialName() {
-        return CommercialName;
+        return commercialName;
     }
-
 
     public void setId(String id) {
         this.id = id;
     }
 
     public void setCommercialName(String commercialName) {
-        CommercialName = commercialName;
+        this.commercialName = commercialName;
     }
-
 }

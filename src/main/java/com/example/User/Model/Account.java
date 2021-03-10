@@ -24,24 +24,24 @@ public class Account {
     private float balance;
 
     @NotNull(message = "Branch ID must be inserted !")
-    private ObjectId branch;
+    private String branch;
 
     @OneToOne
     @MapsId
     @JoinColumn(name= "user_id")
     @ApiModelProperty(notes="The Owner Of the Account", name = "Account's owner", required = true)
-    private ObjectId user;
+    private String user;
 
     @OneToMany
     @MapsId
     @ApiModelProperty(notes="Cards associated with the account", name = "cards", required = true)
-    private ObjectId card;
+    private String card;
 
     //constructor with no
     public Account() {
     }
 
-    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance must be inserted !") float balance, @NotNull(message = "Branch ID must be inserted !") ObjectId branch, ObjectId user, ObjectId card) {
+    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance must be inserted !") float balance, @NotNull(message = "Branch ID must be inserted !") String branch, String user, String card) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.balance = balance;
@@ -50,7 +50,7 @@ public class Account {
         this.card = card;
     }
 
-    //GETTERS
+//GETTERS
 
     public String getId() {
         return id;
@@ -64,15 +64,15 @@ public class Account {
         return balance;
     }
 
-    public ObjectId getUser() {
-        return user;
-    }
-
-    public ObjectId getBranch() {
+    public String getBranch() {
         return branch;
     }
 
-    public ObjectId getCard() {
+    public String getUser() {
+        return user;
+    }
+
+    public String getCard() {
         return card;
     }
 
@@ -90,15 +90,15 @@ public class Account {
         this.balance = balance;
     }
 
-    public void setUser(ObjectId user) {
-        this.user = user;
-    }
-
-    public void setBranch(ObjectId branch) {
+    public void setBranch(String branch) {
         this.branch = branch;
     }
 
-    public void setCard(ObjectId card) {
+    public void setUser(String user) {
+        this.user = user;
+    }
+
+    public void setCard(String card) {
         this.card = card;
     }
 }
