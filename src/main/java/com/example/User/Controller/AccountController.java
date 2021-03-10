@@ -34,7 +34,6 @@ public class AccountController {
 
 
 
-
    //  LIST ALL Accounts
    @PreAuthorize("hasAuthority('ADMIN')")
    @ApiOperation(value = "List All Accounts", response = Account.class)
@@ -58,7 +57,6 @@ public class AccountController {
     }
 
 
-
     // Add Account
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Add an Account", response = Account.class)
@@ -75,9 +73,6 @@ public class AccountController {
     }
 
 
-
-
-
     // Get Account By ID //
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Get An Account By ID", response = Account.class)
@@ -86,9 +81,6 @@ public class AccountController {
         Account Accountdata = userService.getAccountById(id);
         return new ResponseEntity<>(Accountdata, HttpStatus.OK);
     }
-
-
-
 
 
 
