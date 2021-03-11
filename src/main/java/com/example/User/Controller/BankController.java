@@ -32,6 +32,7 @@ public class BankController {
     private BankRepository bankRepository;
 
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
     // Add Bank
@@ -43,7 +44,11 @@ public class BankController {
         return new ResponseEntity("Bank added successfully !", HttpStatus.OK);
     }
 
-//
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
     //  LIST ALL Banks
 @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "List All Banks", response = Bank.class)
@@ -67,4 +72,5 @@ public class BankController {
     }
 
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 }

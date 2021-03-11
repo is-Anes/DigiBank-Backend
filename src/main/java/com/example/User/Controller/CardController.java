@@ -1,5 +1,4 @@
 package com.example.User.Controller;
-
 import com.example.User.Model.Account;
 import com.example.User.Model.Card;
 import com.example.User.Model.User;
@@ -30,7 +29,9 @@ public class CardController {
     private CardRepository cardRepository;
     @Autowired
     private UserService userService;
-    // AUTO WIRED ENDS HERE
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
@@ -43,6 +44,8 @@ public class CardController {
         return new ResponseEntity("Card added successfully !", HttpStatus.OK);
     }
 
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
@@ -69,4 +72,5 @@ public class CardController {
     }
 
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 }

@@ -30,7 +30,7 @@ public class AccountController {
     private AccountRepository accountRepository;
     @Autowired
     private UserService userService;
-    // AUTO WIRED ENDS HERE
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
@@ -57,6 +57,9 @@ public class AccountController {
     }
 
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+
     // Add Account
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Add an Account", response = Account.class)
@@ -73,6 +76,10 @@ public class AccountController {
     }
 
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
     // Get Account By ID //
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Get An Account By ID", response = Account.class)
@@ -83,6 +90,7 @@ public class AccountController {
     }
 
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
     // Update Account //
     @PreAuthorize("hasAuthority('ADMIN')")

@@ -1,5 +1,4 @@
 package com.example.User.Controller;
-
 import com.example.User.Model.Branch;
 import com.example.User.Repository.BranchRepository;
 import com.example.User.Service.UserService;
@@ -28,6 +27,8 @@ public class BranchController {
     @Autowired
     private BranchRepository branchRepository;
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
     // Add Branch
@@ -39,6 +40,10 @@ public class BranchController {
         return new ResponseEntity("Branch added successfully \n Address:  "+branch.getAddress()+", belongs to Bank with ID " +
                 branch.getBankId()+"\n Opens at : "+branch.getOpenAt()+"\n Closes At : "+branch.getCloseAt(), HttpStatus.OK);
     }
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
     //  LIST ALL Branchs
@@ -63,5 +68,7 @@ public class BranchController {
         }
     }
 
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 }

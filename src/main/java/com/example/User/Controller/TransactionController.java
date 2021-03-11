@@ -1,6 +1,4 @@
 package com.example.User.Controller;
-
-
 import com.example.User.Model.Transaction;
 import com.example.User.Model.User;
 import com.example.User.Repository.TransactionRepository;
@@ -29,7 +27,8 @@ public class TransactionController {
     private TransactionRepository transactionRepository;
     @Autowired
     private UserService userService;
-    // AUTO WIRED ENDS HERE
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
     // Add Transaction
@@ -40,6 +39,11 @@ public class TransactionController {
         userService.saveTransaction(transaction);
         return new ResponseEntity("Transaction added successfully !", HttpStatus.OK);
     }
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 
 
     //  LIST ALL Transactions
@@ -63,4 +67,7 @@ public class TransactionController {
             return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 }

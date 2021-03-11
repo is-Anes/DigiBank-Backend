@@ -1,4 +1,5 @@
 package com.example.User.Controller;
+import com.example.User.DAO.UserPasswordDAO;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.UserService;
@@ -28,12 +29,19 @@ public class UserRestController {
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
-    // AUTO WIRED ENDS HERE
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
     // Password Encoder
     @Autowired
     private PasswordEncoder passwordEncoder;
 
+
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
     // LIST ALL USERS
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -57,11 +65,13 @@ public class UserRestController {
         }
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+
 
 
 
     // Add User
-
     @ApiOperation(value = "Register a user", response = User.class)
     @PostMapping(value ="/save")
     public ResponseEntity<Map<String, Object>> saveUser(@Validated @RequestBody User user) {
@@ -97,6 +107,7 @@ public class UserRestController {
 
     }
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
@@ -108,6 +119,50 @@ public class UserRestController {
         User userData = userService.getUserById(id);
             return new ResponseEntity<>(userData, HttpStatus.OK);
     }
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+    // Update Password
+//    @PreAuthorize("hasAuthority('USER')")
+    @ApiOperation(value = "Update User Password", response = User.class)
+    @PatchMapping("/updatePassword/{id}")
+    public ResponseEntity<String> updatePassword(@RequestBody UserPasswordDAO user, @PathVariable("id") String id){
+        Optional<User> dbUser = userRepository.findById(id);
+        if(dbUser.isPresent()){
+            String oldPasswordDB = dbUser.get().getPassword();
+            String oldPassword = user.getOldPassword();
+           if( passwordEncoder.matches(user.getOldPassword(),oldPasswordDB) && user.getNewPassword().equals(user.getConfirmNewPassword()) ){
+               User userToEdit = dbUser.get();
+               Pattern p = Pattern.compile("[^A-Za-z0-9]");
+               Matcher m = p.matcher(user.getNewPassword());
+               boolean b = m.find();
+               if (b) {
+                   userToEdit.setPassword(passwordEncoder.encode(user.getNewPassword()));
+                   this.userRepository.save(userToEdit);
+               }else{
+                   return new ResponseEntity("Operation Failed, For Security reasons, Password must have a minimum of \n" +
+                           "- 8 characters \n" +
+                           "- Upper case \n- numbers \n- special characters", HttpStatus.BAD_REQUEST);
+               }
+
+
+           }else{
+               return new ResponseEntity("Operation Failed, Old and new passwords does not match !", HttpStatus.BAD_REQUEST);
+           }
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+        return ResponseEntity.ok("Password Updated Successfully");
+
+    }
+
+
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
@@ -125,6 +180,12 @@ public class UserRestController {
 
 
 
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+
+
+
+
     // Delete All Users //
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Delete All Users", response = User.class)
@@ -135,6 +196,10 @@ public class UserRestController {
         resp.put("message", "All Users Deleted Successfully !");
         return new ResponseEntity<>(resp, HttpStatus.OK);
     }
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
 
@@ -158,6 +223,9 @@ public class UserRestController {
         }
     }
 
+
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
     // Count all Users //
