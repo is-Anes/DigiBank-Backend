@@ -1,11 +1,10 @@
 package com.example.User.Controller;
+import com.example.User.DAO.UpdateUserInfoDAO;
 import com.example.User.DAO.UserPasswordDAO;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.UserService;
 import io.swagger.annotations.ApiOperation;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
@@ -41,25 +40,27 @@ public class UserRestController {
 
 
 
+
     //////////////////////////////////////////////////////////////////////////////////////////////////
 
     // LIST ALL USERS
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "List All Users", response = User.class)
    @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
+    public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size, @RequestHeader("Authorization") String token) {
        try {
+           System.out.println(token);
             List<User> user = new ArrayList<User>();
             Pageable paging = PageRequest.of(page, size);
             Page<User> pageTuts;
             pageTuts = userRepository.findAll(paging);
             user = pageTuts.getContent();
-            Map<String, Object> response = new HashMap<>();
+          Map<String, Object> response = new HashMap<>();
             response.put("User Detail", user);
             response.put("currentPage", pageTuts.getNumber());
             response.put("totalItems", pageTuts.getTotalElements());
             response.put("totalPages", pageTuts.getTotalPages());
-            return new ResponseEntity<>(response, HttpStatus.OK);
+           return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (ConstraintViolationException e) {
             return new ResponseEntity(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
@@ -125,7 +126,7 @@ public class UserRestController {
 
 
     // Update Password
-//    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Update User Password", response = User.class)
     @PatchMapping("/updatePassword/{id}")
     public ResponseEntity<String> updatePassword(@RequestBody UserPasswordDAO user, @PathVariable("id") String id){
@@ -203,20 +204,19 @@ public class UserRestController {
 
 
 
-    // Update User //
-    @PreAuthorize("hasAuthority('USER')")
+    // Update User
+//    @PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Update User By ID", response = User.class)
     @PatchMapping("/Update/{id}")
-    public ResponseEntity<String> update(@RequestBody User user, @PathVariable("id") String id){
+    public ResponseEntity<String> update(@RequestBody UpdateUserInfoDAO updatedUser, @PathVariable("id") String id){
         Optional<User> dbUser = userRepository.findById(id);
         // Modify the values of the Ordonnance object retrieved from the database
         if(dbUser.isPresent()){
             User userToEdit = dbUser.get();
-            userToEdit.setFirstName(user.getFirstName());
-            userToEdit.setLastName(user.getLastName());
-            userToEdit.setAddress(user.getAddress());
+            userToEdit.setEmail(updatedUser.getEmail());
+            userToEdit.setAddress(updatedUser.getAddress());
             this.userRepository.save(userToEdit);
-            return ResponseEntity.ok("User with ID " + user.getId() + " was successfully updated.");
+            return ResponseEntity.ok("User with ID " + userToEdit.getId() + " was successfully updated.");
         }
         else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
