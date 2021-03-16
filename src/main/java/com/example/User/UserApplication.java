@@ -10,7 +10,6 @@ import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import java.util.Arrays;
 
 @SpringBootApplication(exclude = {  DataSourceAutoConfiguration.class })
 public class UserApplication {

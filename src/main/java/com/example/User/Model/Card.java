@@ -16,27 +16,26 @@ public class Card {
     private String id;
 
     @ApiModelProperty(notes="Card Number", name = "CardNumber", required = true)
-    @NotBlank
-    @NotNull(message = "card number can't be null")
-    @Size(min = 8, max = 8, message = "card number must be 8 characters")
+//    @NotBlank
+//    @NotNull(message = "card number can't be null")
+//    @Size(min = 8, max = 8, message = "card number must be 8 characters")
     private String cardNumber;
 
 
-    @NotBlank
+  //  @NotBlank
     @ApiModelProperty(notes="Cvv of the Card", name = "CVV", required = true)
-    @NotNull(message = "card number can't be null")
-    @Size(min = 3, max = 3, message = "card number must be 8 characters")
+//    @NotNull(message = "card number can't be null")
+//    @Size(min = 3, max = 3, message = "card number must be 8 characters")
     private String cvv;
 
 
     @ApiModelProperty(notes="Balance to insert in card ", name = "Balance", required = true)
-    @NotNull(message = "card number can't be null")
+  //  @NotNull(message = "card number can't be null")
     private float balance;
 
 
-    @NotBlank
+   // @NotBlank
     @ApiModelProperty(notes="The Type Of the Card , Physical or Virtual", name = "CardType", required = true)
-    @NotNull(message = "Physical or Virtual")
     private String type;
 
     @ApiModelProperty(notes="Expiration date of the card", name = "Expiration ", required = true)
@@ -74,8 +73,7 @@ public class Card {
         this.onlinePayment = onlinePayment;
     }
 
-
-    // GETTERS
+// GETTERS
 
     public String getId() {
         return id;
@@ -97,25 +95,27 @@ public class Card {
         return dateExp;
     }
 
-    public boolean isStatus() {
+    public boolean getStatus() {
         return status;
     }
 
-    public boolean isTpe() {
+    public boolean getTpe() {
         return tpe;
     }
 
-    public boolean isAtm() {
+    public boolean getAtm() {
         return atm;
     }
 
-    public boolean isOnlinePayment() {
+    public boolean getOnlinePayment() {
         return onlinePayment;
     }
 
     public float getBalance() {
         return balance;
     }
+
+
 
     // SETTERS
 

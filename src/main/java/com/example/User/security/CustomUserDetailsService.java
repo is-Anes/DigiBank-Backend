@@ -1,5 +1,4 @@
 package com.example.User.security;
-
 import com.example.User.Controller.UserRestController;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
@@ -23,10 +22,6 @@ public class CustomUserDetailsService implements UserDetailsService {
 	@Autowired
 	UserRepository userRepository;
 
-
-
-
-
 	public UserDetails loadUserByUsername(String firstName) throws UsernameNotFoundException {
 		User dbUser = userRepository.findByfirstName(firstName);
 
@@ -38,8 +33,11 @@ public class CustomUserDetailsService implements UserDetailsService {
 			org.springframework.security.core.userdetails.User user = new org.springframework.security.core.userdetails.User(
 					dbUser.getFirstName(), dbUser.getPassword(), grantedAuthorities);
 			Map<String, Object> response = new HashMap<>();
-			response.put("Users",user );
+			response.put("User Details : \n",dbUser.getFirstName()+dbUser.getLastName()+dbUser.getPhoneNumber() );
+			System.out.println("User Details : \n"+dbUser.getFirstName()+" | "+dbUser.getLastName()+" | "+dbUser.getPhoneNumber()+" | "+
+			dbUser.getAccount());
 			return user;
+
 		} else {
 			throw new UsernameNotFoundException(String.format("User '%s' not found", firstName));
 		}

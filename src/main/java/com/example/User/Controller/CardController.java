@@ -1,4 +1,6 @@
 package com.example.User.Controller;
+import com.example.User.DAO.CardDAO.UpdateCardInfo;
+import com.example.User.DAO.UpdateUserInfoDAO;
 import com.example.User.Model.Account;
 import com.example.User.Model.Card;
 import com.example.User.Model.User;
@@ -15,10 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @ApiOperation(value ="/api/card", tags = "Card Controller ")
 @RestController
@@ -73,4 +72,27 @@ public class CardController {
 
 
     //////////////////////////////////////////////////////////////////////////////////////////////////
+
+    // Edit Card Info
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @ApiOperation(value = "Update card infos", response = Card.class)
+    @PatchMapping("/Update/{id}")
+    public ResponseEntity<String> updateCard(@RequestBody UpdateCardInfo updatedcard, @PathVariable("id") String id){
+        Optional<Card> dbCard = cardRepository.findById(id);
+        if(dbCard.isPresent()){
+            Card cardToEdit = dbCard.get();
+            System.out.println("l9ithaaaaa"+cardToEdit.getCardNumber());
+            cardToEdit.setStatus(updatedcard.getStatus());
+            cardToEdit.setAtm(updatedcard.getAtm());
+            cardToEdit.setTpe(updatedcard.getTpe());
+            cardToEdit.setOnlinePayment(updatedcard.getOnlinePayment());
+            this.cardRepository.save(cardToEdit);
+            System.out.println("EDITED CARD STATUS : "+cardToEdit.getStatus());
+            return ResponseEntity.ok("Card with ID " + cardToEdit.getId() + " was successfully updated.");
+        }
+        else {
+            return new ResponseEntity("Card does not exist !",HttpStatus.NOT_FOUND);
+        }
+    }
+
 }

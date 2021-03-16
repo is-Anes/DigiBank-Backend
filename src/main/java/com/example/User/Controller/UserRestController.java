@@ -30,7 +30,7 @@ public class UserRestController {
     private UserRepository userRepository;
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
     // Password Encoder
@@ -41,7 +41,6 @@ public class UserRestController {
 
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
 
     // LIST ALL USERS
     @PreAuthorize("hasAuthority('ADMIN')")
@@ -66,7 +65,7 @@ public class UserRestController {
         }
     }
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
 
@@ -108,7 +107,7 @@ public class UserRestController {
 
     }
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
 
@@ -122,7 +121,7 @@ public class UserRestController {
     }
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
     // Update Password
@@ -146,7 +145,7 @@ public class UserRestController {
                    return new ResponseEntity("Operation Failed, For Security reasons, Password must have a minimum of \n" +
                            "- 8 characters \n" +
                            "- Upper case \n- numbers \n- special characters", HttpStatus.BAD_REQUEST);
-               }
+                    }
 
 
            }else{
@@ -160,10 +159,6 @@ public class UserRestController {
 
     }
 
-
-
-
-    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
@@ -181,10 +176,6 @@ public class UserRestController {
 
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-
 
 
     // Delete All Users //
@@ -199,18 +190,16 @@ public class UserRestController {
     }
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
-
 
 
 
     // Update User
-//    @PreAuthorize("hasAuthority('USER')")
+   @PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Update User By ID", response = User.class)
     @PatchMapping("/Update/{id}")
     public ResponseEntity<String> update(@RequestBody UpdateUserInfoDAO updatedUser, @PathVariable("id") String id){
         Optional<User> dbUser = userRepository.findById(id);
-        // Modify the values of the Ordonnance object retrieved from the database
+        // Modify the values of the Ordnance object retrieved from the database
         if(dbUser.isPresent()){
             User userToEdit = dbUser.get();
             userToEdit.setEmail(updatedUser.getEmail());
@@ -225,7 +214,6 @@ public class UserRestController {
 
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
     // Count all Users //
@@ -237,4 +225,12 @@ public class UserRestController {
         response.put("Users",userRepository.count() );
          return new ResponseEntity<>(response, HttpStatus.OK);
     }
+
+
+
+
+
+
+    // Upload a photo
+
 }

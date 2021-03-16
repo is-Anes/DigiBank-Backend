@@ -2,6 +2,8 @@ package com.example.User.Model;
 import io.swagger.annotations.ApiModelProperty;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.bson.types.Binary;
+import org.bson.types.ObjectId;
 import org.hibernate.validator.constraints.Email;
 import org.hibernate.validator.constraints.Length;
 import org.springframework.data.annotation.Id;
@@ -77,7 +79,7 @@ public class User {
     @ApiModelProperty(notes="Account associated to the user", name = "user's account ID")
     @OneToOne(mappedBy = "User", cascade = CascadeType.ALL)
     @PrimaryKeyJoinColumn
-    private Account account;
+    private String account;
 
     @ApiModelProperty(notes="Phone Verification", name = "PhoneVerification", required = true)
     private boolean phoneVerified;
@@ -89,7 +91,7 @@ public class User {
     private boolean acountVerified;
 
     @ApiModelProperty(notes="User's Avatar", name = "Avatar")
-    private String avatar;
+    private Binary avatar;
 
     @ApiModelProperty(notes="PIN CODE", name = "PIN", required = true)
     private String codePIN;
@@ -101,7 +103,7 @@ public class User {
 
     // CONSTRUCTOR PARAM
 
-    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, @NotNull(message = "Password cannot be null") String password, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, Account account, boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
+    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, @NotNull(message = "Password cannot be null") String password, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, String account, boolean phoneVerified, boolean mailVerified, boolean acountVerified, Binary avatar, String codePIN) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -180,7 +182,7 @@ public class User {
         return acountVerified;
     }
 
-    public String getAvatar() {
+    public Binary getAvatar() {
         return avatar;
     }
 
@@ -188,7 +190,7 @@ public class User {
         return codePIN;
     }
 
-    public Account getAccount() {
+    public String getAccount() {
         return account;
     }
 
@@ -250,7 +252,7 @@ public class User {
         this.acountVerified = acountVerified;
     }
 
-    public void setAvatar(String avatar) {
+    public void setAvatar(Binary avatar) {
         this.avatar = avatar;
     }
 
@@ -258,7 +260,7 @@ public class User {
         this.codePIN = codePIN;
     }
 
-    public void setAccount(Account account) {
+    public void setAccount(String account) {
         this.account = account;
     }
 
