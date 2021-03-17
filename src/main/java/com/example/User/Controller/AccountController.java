@@ -30,6 +30,10 @@ public class AccountController {
     private AccountRepository accountRepository;
     @Autowired
     private UserService userService;
+
+
+
+
     //////////////////////////////////////////////////////////////////////////////////////////////////
 
 
@@ -64,7 +68,7 @@ public class AccountController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Add an Account", response = Account.class)
     @PostMapping(value ="/save")
-    public ResponseEntity<?> saveAccount(@Validated @RequestBody Account account) {
+    public ResponseEntity<?> saveAccount( @RequestBody Account account) {
         Map<String, Object> response = new HashMap<>();
         try{
             accountRepository.save(account);

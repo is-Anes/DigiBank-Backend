@@ -1,8 +1,6 @@
 package com.example.User.Repository;
 
 import com.example.User.Model.Branch;
-import com.example.User.Model.Card;
-import org.bson.types.ObjectId;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.mongodb.repository.MongoRepository;

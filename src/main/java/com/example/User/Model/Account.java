@@ -35,13 +35,13 @@ public class Account {
     @OneToMany
     @MapsId
     @ApiModelProperty(notes="Cards associated with the account", name = "cards", required = true)
-    private String card;
+    private String[] card;
 
     //constructor with no
     public Account() {
     }
 
-    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance must be inserted !") float balance, @NotNull(message = "Branch ID must be inserted !") String branch, String user, String card) {
+    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance must be inserted !") float balance, @NotNull(message = "Branch ID must be inserted !") String branch, String user, String[] card) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.balance = balance;
@@ -72,7 +72,7 @@ public class Account {
         return user;
     }
 
-    public String getCard() {
+    public String[] getCard() {
         return card;
     }
 
@@ -98,7 +98,7 @@ public class Account {
         this.user = user;
     }
 
-    public void setCard(String card) {
+    public void setCard(String[] card) {
         this.card = card;
     }
 }

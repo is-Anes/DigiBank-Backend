@@ -3,6 +3,8 @@ import com.example.User.DAO.UpdateUserInfoDAO;
 import com.example.User.DAO.UserPasswordDAO;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
+import com.example.User.Service.FilesStorageService;
+import com.example.User.Service.FilesStorageServiceImpl;
 import com.example.User.Service.UserService;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +15,8 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
 import javax.validation.ConstraintViolationException;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -28,6 +32,10 @@ public class UserRestController {
     private UserService userService;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private FilesStorageService storageService;
+    @Autowired
+    private FilesStorageServiceImpl filesStorageServiceImpl;
 
 
 
@@ -74,7 +82,7 @@ public class UserRestController {
     // Add User
     @ApiOperation(value = "Register a user", response = User.class)
     @PostMapping(value ="/save")
-    public ResponseEntity<Map<String, Object>> saveUser(@Validated @RequestBody User user) {
+    public ResponseEntity<Map<String, Object>> saveUser( @RequestBody User user) {
         Map<String, Object> response = new HashMap<>();
 
             if(user.getPassword().length()<8){
@@ -213,7 +221,23 @@ public class UserRestController {
     }
 
 
-
+    // upload avatar
+    @PostMapping("/uploadPhoto")
+    public ResponseEntity uploadFile(@RequestParam("file") MultipartFile file) {
+        try {
+            if(file.getContentType().equals("image/jpeg") || file.getContentType().equals("image/png"))
+            {
+                System.out.println("TYPEEE : "+file.getContentType());
+                storageService.save(file);
+                System.out.println("File : "+file);
+                return new ResponseEntity("File Uploaded Successfully To : "+filesStorageServiceImpl.root,HttpStatus.OK);
+            } else
+                return new ResponseEntity("Please verify the image type ! ",HttpStatus.EXPECTATION_FAILED);
+        } catch (Exception e) {
+            return new ResponseEntity("Could not upload the file: " + file.getOriginalFilename() + "!"
+                    ,HttpStatus.EXPECTATION_FAILED);
+        }
+    }
 
 
     // Count all Users //

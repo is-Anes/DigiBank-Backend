@@ -1,10 +1,7 @@
 package com.example.User.Controller;
 
 import com.example.User.Model.Bank;
-import com.example.User.Model.Branch;
-import com.example.User.Model.Card;
 import com.example.User.Repository.BankRepository;
-import com.example.User.Repository.BranchRepository;
 import com.example.User.Service.UserService;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.beans.factory.annotation.Autowired;

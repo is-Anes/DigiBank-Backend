@@ -1,19 +1,16 @@
 package com.example.User.Service;
 
 import com.example.User.Model.*;
-import org.bson.types.ObjectId;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
-
-import java.util.List;
-import java.util.UUID;
+import com.example.User.Model.Card.Card;
+import com.example.User.Model.Card.PhysicalCard;
 
 public interface UserService {
 
    Account SaveAccount(Account account);
 
-   Card SaveCard(Card card);
+   Card SaveCard(PhysicalCard card);
+
+  // CardVirtual SaveVCard(CardVirtual card);
 
    Transaction saveTransaction(Transaction transaction);
 
