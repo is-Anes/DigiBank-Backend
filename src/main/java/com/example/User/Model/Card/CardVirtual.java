@@ -21,7 +21,7 @@ public class CardVirtual extends Card {
     public CardVirtual() {
     }
 
-    public CardVirtual(String id, String cardNumber, @Size(min = 3, max = 3, message = "card number must be 8 characters") String cvv, float balance, String cardPlan, boolean onlinePayment, String accountID, boolean status, Date limiteToTime, float subBalance, float depenses) {
+    public CardVirtual(String id, String cardNumber, @Size(min = 3, max = 3, message = "card number must be 3 characters") String cvv, float balance, String cardPlan, boolean onlinePayment, String accountID, boolean status, Date limiteToTime, float subBalance, float depenses) {
         super(id, cardNumber, cvv, balance, cardPlan, onlinePayment, accountID, status);
         this.limiteToTime = limiteToTime;
         this.subBalance = subBalance;

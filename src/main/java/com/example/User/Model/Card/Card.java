@@ -16,21 +16,20 @@ public class Card {
     private String id;
 
     @ApiModelProperty(notes="Card Number", name = "CardNumber", required = true)
-//    @NotBlank
-//    @NotNull(message = "card number can't be null")
-//    @Size(min = 8, max = 8, message = "card number must be 8 characters")
+    @NotNull(message = "card number can't be null")
+    @Size(min = 8, max = 8, message = "card number must be 8 characters")
     private String cardNumber;
 
 
-  //  @NotBlank
+
     @ApiModelProperty(notes="Cvv of the Card", name = "CVV", required = true)
-//    @NotNull(message = "card number can't be null")
+    @NotNull(message = "card number can't be null")
     @Size(min = 3, max = 3, message = "card number must be 8 characters")
     private String cvv;
 
 
     @ApiModelProperty(notes="Balance to insert in card ", name = "Balance", required = true)
-  //  @NotNull(message = "card number can't be null")
+    @NotNull(message = "card number can't be null")
     private float balance;
 
     private String cardPlan;

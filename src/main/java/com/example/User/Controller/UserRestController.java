@@ -1,4 +1,5 @@
 package com.example.User.Controller;
+import com.example.User.DAO.UpdateAvatar;
 import com.example.User.DAO.UpdateUserInfoDAO;
 import com.example.User.DAO.UserPasswordDAO;
 import com.example.User.Model.User;
@@ -16,7 +17,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
 import javax.validation.ConstraintViolationException;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -36,11 +36,6 @@ public class UserRestController {
     private FilesStorageService storageService;
     @Autowired
     private FilesStorageServiceImpl filesStorageServiceImpl;
-
-
-
-
-
     // Password Encoder
     @Autowired
     private PasswordEncoder passwordEncoder;
@@ -82,7 +77,7 @@ public class UserRestController {
     // Add User
     @ApiOperation(value = "Register a user", response = User.class)
     @PostMapping(value ="/save")
-    public ResponseEntity<Map<String, Object>> saveUser( @RequestBody User user) {
+    public ResponseEntity<Map<String, Object>> saveUser( @RequestBody User user ) {
         Map<String, Object> response = new HashMap<>();
 
             if(user.getPassword().length()<8){
@@ -96,6 +91,7 @@ public class UserRestController {
                     boolean b = m.find();
                     if (b) {
                         try{
+
                             user.setPassword(passwordEncoder.encode(user.getPassword()));
                             User userAdded = userRepository.save(user);
                             return new ResponseEntity("User " + user.getFirstName() + " Registered with id: " + userAdded.getId() + " Password " +
@@ -221,6 +217,9 @@ public class UserRestController {
     }
 
 
+
+
+
     // upload avatar
     @PostMapping("/uploadPhoto")
     public ResponseEntity uploadFile(@RequestParam("file") MultipartFile file) {
@@ -255,6 +254,5 @@ public class UserRestController {
 
 
 
-    // Upload a photo
 
 }

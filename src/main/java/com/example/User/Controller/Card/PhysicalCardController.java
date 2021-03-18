@@ -26,12 +26,12 @@ public class PhysicalCardController {
     private UserService userService;
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
+
 
 
 
     // Add CARD
-    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
     @ApiOperation(value = "Add A Physical Card", response = Card.class)
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveCard(@RequestBody PhysicalCard card) {
@@ -40,34 +40,6 @@ public class PhysicalCardController {
     }
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
-
-
-
-      //LIST ALL Cards
-    @PreAuthorize("hasAuthority('ADMIN')")
-    @ApiOperation(value = "List All Physical Cards", response = PhysicalCard.class)
-    @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
-        try {
-            List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
-            Pageable paging = PageRequest.of(page, size);
-            Page<PhysicalCard> pageTuts;
-            pageTuts = physicalCardRepository.findAll(paging);
-            cards = pageTuts.getContent();
-            Map<String, Object> response = new HashMap<>();
-            response.put("tutorials", cards);
-            response.put("currentPage", pageTuts.getNumber());
-            response.put("totalItems", pageTuts.getTotalElements());
-            response.put("totalPages", pageTuts.getTotalPages());
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-        }
-    }
-
-
-    //////////////////////////////////////////////////////////////////////////////////////////////////
 
     // Edit Card Info
 //    @PreAuthorize("hasAuthority('ADMIN')")

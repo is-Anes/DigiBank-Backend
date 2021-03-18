@@ -27,7 +27,7 @@ public class VirtualCardController {
 
 
     // Add CARD
-    @PreAuthorize("hasAuthority('USER')")
+    @PreAuthorize("hasAnyAuthority('USER','ADMIN')")
     @ApiOperation(value = "Add A Virtual Card", response = CardVirtual.class)
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveVCard(@RequestBody CardVirtual Vcard) {

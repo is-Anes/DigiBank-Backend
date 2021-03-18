@@ -16,6 +16,7 @@ import javax.persistence.PrimaryKeyJoinColumn;
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Past;
 import javax.validation.constraints.Size;
+import java.io.File;
 import java.util.Date;
 
 
@@ -91,7 +92,7 @@ public class User {
     private boolean acountVerified;
 
     @ApiModelProperty(notes="User's Avatar", name = "Avatar")
-    private Binary avatar;
+    private File avatar;
 
     @ApiModelProperty(notes="PIN CODE", name = "PIN", required = true)
     private String codePIN;
@@ -103,7 +104,7 @@ public class User {
 
     // CONSTRUCTOR PARAM
 
-    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, @NotNull(message = "Password cannot be null") String password, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, String account, boolean phoneVerified, boolean mailVerified, boolean acountVerified, Binary avatar, String codePIN) {
+    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, @NotNull(message = "Password cannot be null") String password, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, String account, boolean phoneVerified, boolean mailVerified, boolean acountVerified, File avatar, String codePIN) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -182,7 +183,7 @@ public class User {
         return acountVerified;
     }
 
-    public Binary getAvatar() {
+    public File getAvatar() {
         return avatar;
     }
 
@@ -252,7 +253,7 @@ public class User {
         this.acountVerified = acountVerified;
     }
 
-    public void setAvatar(Binary avatar) {
+    public void setAvatar(File avatar) {
         this.avatar = avatar;
     }
 
