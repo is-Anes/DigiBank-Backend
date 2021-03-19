@@ -9,8 +9,8 @@ import org.springframework.stereotype.Repository;
 public interface UserRepository extends MongoRepository<User, String>{
     Page<User> findAll(Pageable pegeable);
 
-   // User findByUsername(String firstName);
-    User findByfirstName(String firstName);
+    User findByphoneNumber(String phoneNumber);
+
 
 
 

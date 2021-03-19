@@ -3,14 +3,17 @@ package com.example.User.Model.Card;
 import com.example.User.Model.Card.Card;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.Date;
 
 @Document(collection = "Cards")
 public class CardVirtual extends Card {
 
+
     private Date limiteToTime;
 
+    @NotNull(message = "subBalance number can't be null")
     private float subBalance;
 
     private float depenses;
@@ -21,7 +24,7 @@ public class CardVirtual extends Card {
     public CardVirtual() {
     }
 
-    public CardVirtual(String id, String cardNumber, @Size(min = 3, max = 3, message = "card number must be 3 characters") String cvv, float balance, String cardPlan, boolean onlinePayment, String accountID, boolean status, Date limiteToTime, float subBalance, float depenses) {
+    public CardVirtual(String id, @NotNull(message = "card number can't be null") @Size(min = 8, max = 8, message = "card number must be 8 characters") String cardNumber, @NotNull(message = "card number can't be null") @Size(min = 3, max = 3, message = "card number must be 8 characters") String cvv, @NotNull(message = "balance can't be null") float balance, @NotNull(message = "cardPlan can't be null") String cardPlan, @NotNull(message = "onlinePayment can't be null") boolean onlinePayment, @NotNull(message = "accountID can't be null") String accountID, boolean status, Date limiteToTime, @NotNull(message = "subBalance number can't be null") float subBalance, float depenses) {
         super(id, cardNumber, cvv, balance, cardPlan, onlinePayment, accountID, status);
         this.limiteToTime = limiteToTime;
         this.subBalance = subBalance;

@@ -15,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,6 +28,7 @@ import java.util.Map;
 
 @ApiOperation(value ="/api/cards", tags = "all Card Controller ")
 @RestController
+@Validated
 @RequestMapping("/api/card")
 public class CardsController {
     // AUTO WIRED START HERE
@@ -41,50 +43,49 @@ public class CardsController {
 
 
 ////List All Physical Cards
-//    @PreAuthorize("hasAnyAuthority('ADMIN')")
-//    @ApiOperation(value = "List All Physical Cards", response = PhysicalCard.class)
-//    @GetMapping(value ="/list")
-//    public ResponseEntity<Map<String, Object>> GetAllCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
-//        try {
-//            List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
-//            Pageable paging = PageRequest.of(page, size);
-//            Page<PhysicalCard> pageTuts;
-//            pageTuts = PhysicalCardRepository.findAll(paging);
-//            cards = pageTuts.getContent();
-//            Map<String, Object> response = new HashMap<>();
-//            response.put("Physical Cards Available : ", cards);
-//            response.put("currentPage", pageTuts.getNumber());
-//            response.put("totalItems", pageTuts.getTotalElements());
-//            response.put("totalPages", pageTuts.getTotalPages());
-//            return new ResponseEntity<>(response, HttpStatus.OK);
-//        } catch (Exception e) {
-//            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-//        }
-//    }
-//
-//
-//    //List All Physical Cards
-//    @PreAuthorize("hasAnyAuthority('ADMIN')")
-//    @ApiOperation(value = "List All Physical Cards", response = PhysicalCard.class)
-//    @GetMapping(value ="/list")
-//    public ResponseEntity<Map<String, Object>> GetAllVirtualCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
-//        try {
-//            List<CardVirtual> cards = new ArrayList<CardVirtual>();
-//            Pageable paging = PageRequest.of(page, size);
-//            Page<CardVirtual> pageTuts;
-//            pageTuts = vCardRepository.findAll(paging);
-//            cards = pageTuts.getContent();
-//            Map<String, Object> response = new HashMap<>();
-//            response.put("Physical Cards Available : ", cards);
-//            response.put("currentPage", pageTuts.getNumber());
-//            response.put("totalItems", pageTuts.getTotalElements());
-//            response.put("totalPages", pageTuts.getTotalPages());
-//            return new ResponseEntity<>(response, HttpStatus.OK);
-//        } catch (Exception e) {
-//            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
-//        }
-//    }
-//
-//
+    @PreAuthorize("hasAnyAuthority('ADMIN')")
+    @ApiOperation(value = "List All Physical Cards", response = PhysicalCard.class)
+    @GetMapping(value ="/listPhysical")
+    public ResponseEntity<Map<String, Object>> GetAllPhysCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
+        try {
+            List<PhysicalCard> cards = new ArrayList<PhysicalCard>();
+            Pageable paging = PageRequest.of(page, size);
+            Page<PhysicalCard> pageTuts;
+            pageTuts = PhysicalCardRepository.findAll(paging);
+            cards = pageTuts.getContent();
+            Map<String, Object> response = new HashMap<>();
+            response.put("Physical Cards Available : ", cards);
+            response.put("currentPage", pageTuts.getNumber());
+            response.put("totalItems", pageTuts.getTotalElements());
+            response.put("totalPages", pageTuts.getTotalPages());
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    //List All Virtual Cards
+    @PreAuthorize("hasAnyAuthority('ADMIN')")
+    @ApiOperation(value = "List All Physical Cards", response = CardVirtual.class)
+    @GetMapping(value ="/listVirtual")
+    public ResponseEntity<Map<String, Object>> GetAllVirtualCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
+        try {
+            List<CardVirtual> cards = new ArrayList<CardVirtual>();
+            Pageable paging = PageRequest.of(page, size);
+            Page<CardVirtual> pageTuts;
+            pageTuts = vCardRepository.findAll(paging);
+            cards = pageTuts.getContent();
+            Map<String, Object> response = new HashMap<>();
+            response.put("Virtual Cards Available : ", cards);
+            response.put("currentPage", pageTuts.getNumber());
+            response.put("totalItems", pageTuts.getTotalElements());
+            response.put("totalPages", pageTuts.getTotalPages());
+            return new ResponseEntity<>(response, HttpStatus.OK);
+        } catch (Exception e) {
+            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+
 
 }

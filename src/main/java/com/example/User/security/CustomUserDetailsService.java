@@ -22,24 +22,22 @@ public class CustomUserDetailsService implements UserDetailsService {
 	@Autowired
 	UserRepository userRepository;
 
-	public UserDetails loadUserByUsername(String firstName) throws UsernameNotFoundException {
-		User dbUser = userRepository.findByfirstName(firstName);
+	public UserDetails loadUserByUsername(String phoneNumber) throws UsernameNotFoundException {
+		User dbUser = userRepository.findByphoneNumber(phoneNumber);
 
 		if (dbUser != null) {
 			Collection<GrantedAuthority> grantedAuthorities = new ArrayList<>();
-
 				GrantedAuthority authority = new SimpleGrantedAuthority(dbUser.getRoles());
 				grantedAuthorities.add(authority);
 			org.springframework.security.core.userdetails.User user = new org.springframework.security.core.userdetails.User(
-					dbUser.getFirstName(), dbUser.getPassword(), grantedAuthorities);
+					dbUser.getFirstName(), dbUser.getCodePIN(), grantedAuthorities);
 			Map<String, Object> response = new HashMap<>();
 			response.put("User Details : \n",dbUser.getFirstName()+dbUser.getLastName()+dbUser.getPhoneNumber() );
-			System.out.println("User Details : \n"+dbUser.getFirstName()+" | "+dbUser.getLastName()+" | "+dbUser.getPhoneNumber()+" | "+
-			dbUser.getAccount());
+			System.out.println("User Details : \n"+dbUser.getFirstName()+" | "+dbUser.getLastName()+" | "+dbUser.getPhoneNumber());
 			return user;
 
 		} else {
-			throw new UsernameNotFoundException(String.format("User '%s' not found", firstName));
+			throw new UsernameNotFoundException(String.format("User '%s' not found", phoneNumber));
 		}
 	}
 

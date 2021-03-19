@@ -11,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import java.util.Map;
 
 @ApiOperation(value ="/api/bank", tags = "bank Controller ")
 @RestController
+@Validated
 @RequestMapping("/api/bank")
 public class BankController {
     @Autowired

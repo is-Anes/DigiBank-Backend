@@ -9,7 +9,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 @Service
 public class FilesStorageServiceImpl implements FilesStorageService{
-    public final Path root = Paths.get("/Users/macbookpro/Downloads");
+    public final Path root = Paths.get("/");
     @Override
     public void init() {
         try {
@@ -22,14 +22,12 @@ public class FilesStorageServiceImpl implements FilesStorageService{
     }
 
     @Override
-    public void save(MultipartFile file) {
+    public Path save(MultipartFile file, String uploadDir, String filename) {
         try {
-            String uploadDir = "/Users/macbookpro/Downloads/Developer/Uploads/";
-            String filename = "Avatar";
             String extension = FilenameUtils.getExtension(file.getOriginalFilename());
             Path saveTO = Paths.get(uploadDir + filename + "." + extension);
             byte[] bytes = file.getBytes();
-            Files.write(saveTO, bytes);
+           return Files.write(saveTO, bytes);
 //            Files.copy(file.getInputStream(), saveTO);
         } catch (Exception e) {
             throw new RuntimeException("Could not store the file. Error: " + e.getMessage());

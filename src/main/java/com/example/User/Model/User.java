@@ -65,10 +65,6 @@ public class User {
     @Email(message = "Email should be valid")
     private String email;
 
-    @ApiModelProperty(notes="Password of the user", name = "Password", required = true)
-    @NotNull(message = "Password cannot be null")
-    private String password;
-
     @ApiModelProperty(notes="Birth date of the user", name = "BirthDate", required = true)
     private Date birthDate;
 
@@ -80,6 +76,7 @@ public class User {
     @ApiModelProperty(notes="Account associated to the user", name = "user's account ID")
     @OneToOne(mappedBy = "User", cascade = CascadeType.ALL)
     @PrimaryKeyJoinColumn
+
     private String account;
 
     @ApiModelProperty(notes="Phone Verification", name = "PhoneVerification", required = true)
@@ -92,7 +89,7 @@ public class User {
     private boolean acountVerified;
 
     @ApiModelProperty(notes="User's Avatar", name = "Avatar")
-    private File avatar;
+    private String avatar;
 
     @ApiModelProperty(notes="PIN CODE", name = "PIN", required = true)
     private String codePIN;
@@ -104,7 +101,7 @@ public class User {
 
     // CONSTRUCTOR PARAM
 
-    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, @NotNull(message = "Password cannot be null") String password, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, String account, boolean phoneVerified, boolean mailVerified, boolean acountVerified, File avatar, String codePIN) {
+    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, String account, boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -113,7 +110,7 @@ public class User {
         this.address = address;
         this.roles = roles;
         this.email = email;
-        this.password = password;
+
         this.birthDate = birthDate;
         this.cin = cin;
         this.account = account;
@@ -159,10 +156,6 @@ public class User {
         return email;
     }
 
-    public String getPassword() {
-        return password;
-    }
-
     public Date getBirthDate() {
         return birthDate;
     }
@@ -183,7 +176,7 @@ public class User {
         return acountVerified;
     }
 
-    public File getAvatar() {
+    public String getAvatar() {
         return avatar;
     }
 
@@ -229,10 +222,6 @@ public class User {
         this.email = email;
     }
 
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
     public void setBirthDate(Date birthDate) {
         this.birthDate = birthDate;
     }
@@ -253,7 +242,7 @@ public class User {
         this.acountVerified = acountVerified;
     }
 
-    public void setAvatar(File avatar) {
+    public void setAvatar(String avatar) {
         this.avatar = avatar;
     }
 

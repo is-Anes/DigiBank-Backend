@@ -3,45 +3,49 @@ package com.example.User.DAO;
 import io.swagger.annotations.ApiModelProperty;
 
 import javax.validation.constraints.NotNull;
+import javax.validation.constraints.Size;
 
 public class UserPasswordDAO {
 
-    private String oldPassword;
+    @Size(min = 4, max = 4, message = "Passcode must be 4 Digits")
+    private String oldCodePIN;
 
-    private String newPassword;
+    @Size(min = 4, max = 4, message = "Passcode must be 4 Digits")
+    private String newCodePIN;
 
-    private String confirmNewPassword;
+    @Size(min = 4, max = 4, message = "Passcode must be 4 Digits")
+    private String confirmNewCodePIN;
 
     public UserPasswordDAO() {
     }
 
-    public UserPasswordDAO(String oldPassword, String newPassword, String confirmNewPassword) {
-        this.oldPassword = oldPassword;
-        this.newPassword = newPassword;
-        this.confirmNewPassword = confirmNewPassword;
+    public UserPasswordDAO(@Size(min = 4, max = 4, message = "Passcode must be 4 Digits") String oldCodePIN,@Size(min = 4, max = 4, message = "Passcode must be 4 Digits") String newCodePIN,@Size(min = 4, max = 4, message = "Passcode must be 4 Digits") String confirmNewCodePIN) {
+        this.oldCodePIN = oldCodePIN;
+        this.newCodePIN = newCodePIN;
+        this.confirmNewCodePIN = confirmNewCodePIN;
     }
 
-    public String getOldPassword() {
-        return oldPassword;
+    public String getOldCodePIN() {
+        return oldCodePIN;
     }
 
-    public String getNewPassword() {
-        return newPassword;
+    public String getNewCodePIN() {
+        return newCodePIN;
     }
 
-    public String getConfirmNewPassword() {
-        return confirmNewPassword;
+    public String getConfirmNewCodePIN() {
+        return confirmNewCodePIN;
     }
 
-    public void setOldPassword(String oldPassword) {
-        this.oldPassword = oldPassword;
+    public void setOldCodePIN(String oldCodePIN) {
+        this.oldCodePIN = oldCodePIN;
     }
 
-    public void setNewPassword(String newPassword) {
-        this.newPassword = newPassword;
+    public void setNewCodePIN(String newCodePIN) {
+        this.newCodePIN = newCodePIN;
     }
 
-    public void setConfirmNewPassword(String confirmNewPassword) {
-        this.confirmNewPassword = confirmNewPassword;
+    public void setConfirmNewCodePIN(String confirmNewCodePIN) {
+        this.confirmNewCodePIN = confirmNewCodePIN;
     }
 }

@@ -29,13 +29,16 @@ public class Card {
 
 
     @ApiModelProperty(notes="Balance to insert in card ", name = "Balance", required = true)
-    @NotNull(message = "card number can't be null")
+    @NotNull(message = "balance can't be null")
     private float balance;
 
+    @NotNull(message = "cardPlan can't be null")
     private String cardPlan;
 
+    @NotNull(message = "onlinePayment can't be null")
     private boolean onlinePayment;
 
+    @NotNull(message = "accountID can't be null")
     private String accountID;
 
 
@@ -45,7 +48,7 @@ public class Card {
     public Card() {
     }
 
-    public Card(String id, String cardNumber, @Size(min = 3, max = 3, message = "card number must be 3 characters") String cvv, float balance, String cardPlan, boolean onlinePayment, String accountID, boolean status) {
+    public Card(String id, @NotNull(message = "card number can't be null") @Size(min = 8, max = 8, message = "card number must be 8 characters") String cardNumber, @NotNull(message = "card number can't be null") @Size(min = 3, max = 3, message = "card number must be 8 characters") String cvv, @NotNull(message = "balance can't be null") float balance, @NotNull(message = "cardPlan can't be null") String cardPlan, @NotNull(message = "onlinePayment can't be null") boolean onlinePayment, @NotNull(message = "accountID can't be null") String accountID, boolean status) {
         this.id = id;
         this.cardNumber = cardNumber;
         this.cvv = cvv;

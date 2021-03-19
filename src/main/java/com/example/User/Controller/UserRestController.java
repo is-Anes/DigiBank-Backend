@@ -2,22 +2,29 @@ package com.example.User.Controller;
 import com.example.User.DAO.UpdateAvatar;
 import com.example.User.DAO.UpdateUserInfoDAO;
 import com.example.User.DAO.UserPasswordDAO;
+import com.example.User.DAO.UserVerifiyInfos;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.FilesStorageService;
 import com.example.User.Service.FilesStorageServiceImpl;
 import com.example.User.Service.UserService;
 import io.swagger.annotations.ApiOperation;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.ui.Model;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import javax.validation.ConstraintViolationException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -27,6 +34,7 @@ import java.util.regex.Pattern;
 @Validated
 @RequestMapping("/api/user")
 public class UserRestController {
+
     // AUTO WIRED START HERE
     @Autowired
     private UserService userService;
@@ -39,7 +47,7 @@ public class UserRestController {
     // Password Encoder
     @Autowired
     private PasswordEncoder passwordEncoder;
-
+    public static String uploadDirectory = System.getProperty("user.dir")+"/uploads";
 
 
 
@@ -79,33 +87,32 @@ public class UserRestController {
     @PostMapping(value ="/save")
     public ResponseEntity<Map<String, Object>> saveUser( @RequestBody User user ) {
         Map<String, Object> response = new HashMap<>();
-
-            if(user.getPassword().length()<8){
-                return new ResponseEntity("Password too Short, For Security reasons, Password must have a minimum of \n" +
-                        "- 8 characters \n" +
-                        "- Upper case \n- numbers \n- special characters", HttpStatus.BAD_REQUEST);
-            }else{
+       System.out.println("User Exist Or Not "+userRepository.findByphoneNumber(user.getPhoneNumber()));
+       System.out.println("l touuuuul : "+user.getCodePIN().length());
+            if(user.getCodePIN().length() == 4 ){
                 try {
-                    Pattern p = Pattern.compile("[^A-Za-z0-9]");
-                    Matcher m = p.matcher(user.getPassword());
+                    Pattern p = Pattern.compile("[0-9]");
+                    Matcher m = p.matcher(user.getCodePIN());
                     boolean b = m.find();
                     if (b) {
                         try{
-
-                            user.setPassword(passwordEncoder.encode(user.getPassword()));
+                            user.setCodePIN(passwordEncoder.encode(user.getCodePIN()));
                             User userAdded = userRepository.save(user);
-                            return new ResponseEntity("User " + user.getFirstName() + " Registered with id: " + userAdded.getId() + " Password " +
+                            return new ResponseEntity("User " + user.getFirstName() + " Registered with id: " + userAdded.getId() + " Passcode " +
                                     "encoded successfully", HttpStatus.OK);
                         }catch (ConstraintViolationException e){
                             return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
                         }
                     }else{
-                        return new ResponseEntity("Password Must Contain :\n" +
-                                "* Upper case(s)\n* Number(s)\n* Special Character(s)", HttpStatus.BAD_REQUEST);
+                        return new ResponseEntity("Passcode Must Contain :\n" +
+                                "* only and only 4 Digits", HttpStatus.BAD_REQUEST);
                     }
                 } catch (ConstraintViolationException e) {
                     return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
                 }
+            }else{
+                return new ResponseEntity("Passcode Must Contain :\n" +
+                        "* only and only 4 Digits", HttpStatus.BAD_REQUEST);
             }
 
 
@@ -132,28 +139,27 @@ public class UserRestController {
     @PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Update User Password", response = User.class)
     @PatchMapping("/updatePassword/{id}")
-    public ResponseEntity<String> updatePassword(@RequestBody UserPasswordDAO user, @PathVariable("id") String id){
+    public ResponseEntity<String> updatePasscode(@RequestBody UserPasswordDAO user, @PathVariable("id") String id){
         Optional<User> dbUser = userRepository.findById(id);
         if(dbUser.isPresent()){
-            String oldPasswordDB = dbUser.get().getPassword();
-            String oldPassword = user.getOldPassword();
-           if( passwordEncoder.matches(user.getOldPassword(),oldPasswordDB) && user.getNewPassword().equals(user.getConfirmNewPassword()) ){
+            String oldPasswordDB = dbUser.get().getCodePIN();
+            String oldPassword = user.getOldCodePIN();
+           if( passwordEncoder.matches(user.getOldCodePIN(),oldPasswordDB) && user.getNewCodePIN().equals(user.getConfirmNewCodePIN()) && user.getNewCodePIN().length()==4 ){
                User userToEdit = dbUser.get();
-               Pattern p = Pattern.compile("[^A-Za-z0-9]");
-               Matcher m = p.matcher(user.getNewPassword());
+               Pattern p = Pattern.compile("[0-9]");
+               Matcher m = p.matcher(user.getNewCodePIN());
                boolean b = m.find();
                if (b) {
-                   userToEdit.setPassword(passwordEncoder.encode(user.getNewPassword()));
+                   userToEdit.setCodePIN(passwordEncoder.encode(user.getNewCodePIN()));
                    this.userRepository.save(userToEdit);
                }else{
-                   return new ResponseEntity("Operation Failed, For Security reasons, Password must have a minimum of \n" +
-                           "- 8 characters \n" +
-                           "- Upper case \n- numbers \n- special characters", HttpStatus.BAD_REQUEST);
+                   return new ResponseEntity("Operation Failed, For Security reasons, Passcode must have a  of \n" +
+                           "- 4 Digits \n", HttpStatus.BAD_REQUEST);
                     }
 
 
            }else{
-               return new ResponseEntity("Operation Failed, Old and new passwords does not match !", HttpStatus.BAD_REQUEST);
+               return new ResponseEntity("Operation Failed, Old and new Passcode does not match Or PassCode is Not 4 Digits !", HttpStatus.BAD_REQUEST);
            }
         }
         else {
@@ -171,7 +177,7 @@ public class UserRestController {
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "delete User By ID", response = User.class)
     @DeleteMapping("/Remove/{id}")
-    public ResponseEntity deleteUser(@PathVariable String id) throws Exception {
+    public ResponseEntity deleteUserById(@PathVariable String id) throws Exception {
         userRepository.deleteById(id);
         HashMap<String,String> resp = new HashMap<>();
         resp.put("message", "User with id : "+id+" is successfully deleted");
@@ -200,16 +206,56 @@ public class UserRestController {
     // Update User
    @PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Update User By ID", response = User.class)
-    @PatchMapping("/Update/{id}")
-    public ResponseEntity<String> update(@RequestBody UpdateUserInfoDAO updatedUser, @PathVariable("id") String id){
+   @RequestMapping(value = "/Update/{id}" , method = RequestMethod.POST, consumes = { "multipart/form-data" })
+            public ResponseEntity<UpdateUserInfoDAO> updateAdressEmailAndAvatar(@ModelAttribute UpdateUserInfoDAO updateInfo,@RequestParam("files") MultipartFile[] files,  @PathVariable("id") String id){
+        Optional<User> dbUser = userRepository.findById(id);
+        if(dbUser.isPresent()){
+            StringBuilder fileNames = new StringBuilder();
+            String uploadDir = "/Users/macbookpro/Downloads/Developer/Uploads/"+dbUser.get().getId()+"/";
+            String filename = "Avatar";
+            for (MultipartFile file : files) {
+                Path fileNameAndPath = Paths.get(uploadDirectory, file.getOriginalFilename());
+                fileNames.append(file.getOriginalFilename()+" ");
+                try {
+
+                    Files.createDirectory(Path.of("/Users/macbookpro/Downloads/Developer/Uploads/"+dbUser.get().getId()+"/"));
+                    System.out.println("a zeuuuuu "+fileNames.toString());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+
+          System.out.println("hahahahahahhaha"+storageService.save(files[0],uploadDir,filename));
+            User userToEdit = dbUser.get();
+            userToEdit.setEmail(updateInfo.getEmail());
+            userToEdit.setAddress(updateInfo.getAddress());
+            userToEdit.setAvatar(uploadDir+filename+"."+FilenameUtils.getExtension(files[0].getOriginalFilename()));
+            this.userRepository.save(userToEdit);
+            return ResponseEntity.ok(updateInfo);
+
+
+        }
+        else {
+            System.out.println("User Not Found ");
+            return ResponseEntity.ok(updateInfo);
+        }
+    }
+
+
+    // Update User Verifications
+    @PreAuthorize("hasAuthority('ADMIN')")
+    @ApiOperation(value = "activate User By ID", response = User.class)
+    @PatchMapping("/Verify/{id}")
+    public ResponseEntity<String> ActivateUserMailPhoneAccount(@RequestBody UserVerifiyInfos userverification, @PathVariable("id") String id){
         Optional<User> dbUser = userRepository.findById(id);
         // Modify the values of the Ordnance object retrieved from the database
         if(dbUser.isPresent()){
             User userToEdit = dbUser.get();
-            userToEdit.setEmail(updatedUser.getEmail());
-            userToEdit.setAddress(updatedUser.getAddress());
+            userToEdit.setMailVerified(userverification.isMailVerified());
+            userToEdit.setPhoneVerified(userverification.isPhoneVerified());
+            userToEdit.setAcountVerified(userverification.isAcountVerified());
             this.userRepository.save(userToEdit);
-            return ResponseEntity.ok("User with ID " + userToEdit.getId() + " was successfully updated.");
+            return ResponseEntity.ok("Verifications for user " + userToEdit.getFirstName() +" with id : "+userToEdit.getId()+" was successfully updated.");
         }
         else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -227,7 +273,9 @@ public class UserRestController {
             if(file.getContentType().equals("image/jpeg") || file.getContentType().equals("image/png"))
             {
                 System.out.println("TYPEEE : "+file.getContentType());
-                storageService.save(file);
+                String uploadDir = "/Users/macbookpro/Downloads/Developer/Uploads/";
+                String filename = "Avatar";
+                storageService.save(file,uploadDir,filename);
                 System.out.println("File : "+file);
                 return new ResponseEntity("File Uploaded Successfully To : "+filesStorageServiceImpl.root,HttpStatus.OK);
             } else
