@@ -98,8 +98,8 @@ public class UserRestController {
                         try{
                             user.setCodePIN(passwordEncoder.encode(user.getCodePIN()));
                             User userAdded = userRepository.save(user);
-                            return new ResponseEntity("User " + user.getFirstName() + " Registered with id: " + userAdded.getId() + " Passcode " +
-                                    "encoded successfully", HttpStatus.OK);
+                            User userData = userService.getUserById(userAdded.getId());
+                            return new ResponseEntity(userData, HttpStatus.OK);
                         }catch (ConstraintViolationException e){
                             return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
                         }
@@ -219,7 +219,6 @@ public class UserRestController {
                 try {
 
                     Files.createDirectory(Path.of("/Users/macbookpro/Downloads/Developer/Uploads/"+dbUser.get().getId()+"/"));
-                    System.out.println("a zeuuuuu "+fileNames.toString());
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
