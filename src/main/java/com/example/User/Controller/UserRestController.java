@@ -131,9 +131,30 @@ public class UserRestController {
             return new ResponseEntity<>(userData, HttpStatus.OK);
     }
 
+    // Check User existance By PHONE NUMBER //
+    @ApiOperation(value = "Get User By Phone number", response = User.class)
+    @GetMapping(value = "getUserByPhone/{phoneNumber}")
+    public ResponseEntity<User> TestUserExistanceByphoneNumber(@PathVariable(value = "phoneNumber") String phoneNumber){
+        boolean userData = userService.getUserByphoneNumber(phoneNumber);
+        Map<String, Object> response = new HashMap<>();
+        if (userData){
+            response.put("Status", true);
+            return new ResponseEntity(response, HttpStatus.OK);
+        }
+        else{
+            response.put("Status", false);
+            return new ResponseEntity(response, HttpStatus.NOT_FOUND);
+        }
+    }
 
-
-
+    // Get User as object By PHONE NUMBER //
+    @ApiOperation(value = "Get User By Phone number", response = User.class)
+    @GetMapping(value = "getUserObjectByPhoneNumber/{phoneNumber}")
+    public ResponseEntity<User> getuserbyphone(@PathVariable(value = "phoneNumber") String phoneNumber){
+        User userData = userService.getUserAsObjectByphoneNumber(phoneNumber);
+        Map<String, Object> response = new HashMap<>();
+            return new ResponseEntity(userData, HttpStatus.OK);
+    }
 
     // Update Password
     @PreAuthorize("hasAuthority('USER')")

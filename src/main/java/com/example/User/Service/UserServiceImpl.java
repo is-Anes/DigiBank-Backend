@@ -71,6 +71,20 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
+    public boolean getUserByphoneNumber(String phoneNumber) {
+        if(userRepository.existsByPhoneNumber(phoneNumber))
+            return true;
+        else{
+            return false;
+        }
+    }
+
+    @Override
+    public User getUserAsObjectByphoneNumber(String phoneNumber) {
+        return userRepository.findByphoneNumber(phoneNumber);
+    }
+
+    @Override
     public Account getAccountById(String id) {
         if(accountRepository.findById(id).isPresent())
             return accountRepository.findById(id).get();

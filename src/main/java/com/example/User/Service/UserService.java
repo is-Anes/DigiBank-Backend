@@ -16,6 +16,10 @@ public interface UserService {
 
    public User getUserById(String id);
 
+   public boolean getUserByphoneNumber(String phoneNumber);
+
+   public User getUserAsObjectByphoneNumber(String phoneNumber);
+
    public Account getAccountById(String id);
 
    Branch saveBranch(Branch branch);
