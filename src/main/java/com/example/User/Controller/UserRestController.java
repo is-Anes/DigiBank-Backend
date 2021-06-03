@@ -3,6 +3,7 @@ import com.example.User.DAO.UpdateAvatar;
 import com.example.User.DAO.UpdateUserInfoDAO;
 import com.example.User.DAO.UserPasswordDAO;
 import com.example.User.DAO.UserVerifiyInfos;
+import com.example.User.Model.Account;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
 import com.example.User.Service.FilesStorageService;
@@ -29,6 +30,7 @@ import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+@CrossOrigin
 @ApiOperation(value ="/api/user", tags = "Users Controller")
 @RestController
 @Validated
@@ -38,6 +40,8 @@ public class UserRestController {
     // AUTO WIRED START HERE
     @Autowired
     private UserService userService;
+    @Autowired
+    private AccountController accountController;
     @Autowired
     private UserRepository userRepository;
     @Autowired
@@ -54,19 +58,19 @@ public class UserRestController {
 
 
     // LIST ALL USERS
-    @PreAuthorize("hasAuthority('ADMIN')")
+   // @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "List All Users", response = User.class)
    @GetMapping(value ="/list")
-    public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size, @RequestHeader("Authorization") String token) {
+    public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
        try {
-           System.out.println(token);
+          // System.out.println(token);
             List<User> user = new ArrayList<User>();
             Pageable paging = PageRequest.of(page, size);
             Page<User> pageTuts;
             pageTuts = userRepository.findAll(paging);
             user = pageTuts.getContent();
           Map<String, Object> response = new HashMap<>();
-            response.put("User Detail", user);
+            response.put("UserDetail", user);
             response.put("currentPage", pageTuts.getNumber());
             response.put("totalItems", pageTuts.getTotalElements());
             response.put("totalPages", pageTuts.getTotalPages());
@@ -85,10 +89,7 @@ public class UserRestController {
     // Add User
     @ApiOperation(value = "Register a user", response = User.class)
     @PostMapping(value ="/save")
-    public ResponseEntity<Map<String, Object>> saveUser( @RequestBody User user ) {
-        Map<String, Object> response = new HashMap<>();
-       System.out.println("User Exist Or Not "+userRepository.findByphoneNumber(user.getPhoneNumber()));
-       System.out.println("l touuuuul : "+user.getCodePIN().length());
+    public ResponseEntity<Map<String, Object>> Register( @RequestBody User user ) {
             if(user.getCodePIN().length() == 4 ){
                 try {
                     Pattern p = Pattern.compile("[0-9]");
@@ -97,9 +98,24 @@ public class UserRestController {
                     if (b) {
                         try{
                             user.setCodePIN(passwordEncoder.encode(user.getCodePIN()));
+                            user.setCreatedAt(new Date());
                             User userAdded = userRepository.save(user);
-                            User userData = userService.getUserById(userAdded.getId());
-                            return new ResponseEntity(userData, HttpStatus.OK);
+                            Map<String, Object> response = new HashMap<>();
+                            response.put("firstName", userAdded.getFirstName());
+                            response.put("lastName",userAdded.getLastName());
+                            response.put("nationality",userAdded.getNationality());
+                            response.put("phoneNumber", userAdded.getPhoneNumber());
+                            response.put("address", userAdded.getAddress());
+                            response.put("roles",userAdded.getRoles());
+                            response.put("email",userAdded.getEmail());
+                            response.put("cin", userAdded.getCin());
+                            response.put("phoneVerified", userAdded.isPhoneVerified());
+                            response.put("mailVerified",userAdded.isMailVerified());
+                            response.put("acountVerified",userAdded.isAcountVerified());
+                            response.put("avatar", userAdded.getAvatar());
+                            response.put("birthDate",userAdded.getBirthDate());
+                            response.put("CreatedAt",userAdded.getCreatedAt());
+                            return new ResponseEntity(response, HttpStatus.OK);
                         }catch (ConstraintViolationException e){
                             return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
                         }
@@ -114,8 +130,6 @@ public class UserRestController {
                 return new ResponseEntity("Passcode Must Contain :\n" +
                         "* only and only 4 Digits", HttpStatus.BAD_REQUEST);
             }
-
-
     }
 
 
@@ -123,13 +137,53 @@ public class UserRestController {
 
 
     // Get User By ID //
-    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Get User By ID", response = User.class)
     @GetMapping(value = "getUser/{id}")
     public ResponseEntity<User> getUserBiId(@PathVariable(value = "id") String id){
         User userData = userService.getUserById(id);
+        Map<String, Object> response = new HashMap<>();
+        response.put("id",userData.getId());
+        response.put("firstName", userData.getFirstName());
+        response.put("lastName",userData.getLastName());
+        response.put("nationality",userData.getNationality());
+        response.put("phoneNumber", userData.getPhoneNumber());
+        response.put("address", userData.getAddress());
+        response.put("roles",userData.getRoles());
+        response.put("email",userData.getEmail());
+        response.put("cin", userData.getCin());
+        response.put("phoneVerified", userData.isPhoneVerified());
+        response.put("mailVerified",userData.isMailVerified());
+        response.put("acountVerified",userData.isAcountVerified());
+        response.put("avatar", userData.getAvatar());
+        response.put("birthDate",userData.getBirthDate());
+        response.put("CreatedAt",userData.getCreatedAt());
             return new ResponseEntity<>(userData, HttpStatus.OK);
     }
+
+//    // Get User By Account ID //
+//    @ApiOperation(value = "Get User By account", response = User.class)
+//    @GetMapping(value = "getUserByAccount/{account}")
+//    public ResponseEntity<User> getUserByAccount(@PathVariable(value = "account") String account){
+//        ResponseEntity<Account UserAccount = accountController.getAccountBiId(account);
+//        User userData = userService.getUserByAccount(UserAccount);
+//        Map<String, Object> response = new HashMap<>();
+//        response.put("id",userData.getId());
+//        response.put("firstName", userData.getFirstName());
+//        response.put("lastName",userData.getLastName());
+//        response.put("nationality",userData.getNationality());
+//        response.put("phoneNumber", userData.getPhoneNumber());
+//        response.put("address", userData.getAddress());
+//        response.put("roles",userData.getRoles());
+//        response.put("email",userData.getEmail());
+//        response.put("cin", userData.getCin());
+//        response.put("phoneVerified", userData.isPhoneVerified());
+//        response.put("mailVerified",userData.isMailVerified());
+//        response.put("acountVerified",userData.isAcountVerified());
+//        response.put("avatar", userData.getAvatar());
+//        response.put("birthDate",userData.getBirthDate());
+//        response.put("CreatedAt",userData.getCreatedAt());
+//        return new ResponseEntity<>(userData, HttpStatus.OK);
+//    }
 
     // Check User existance By PHONE NUMBER //
     @ApiOperation(value = "Get User By Phone number", response = User.class)
@@ -147,13 +201,29 @@ public class UserRestController {
         }
     }
 
+
     // Get User as object By PHONE NUMBER //
     @ApiOperation(value = "Get User By Phone number", response = User.class)
     @GetMapping(value = "getUserObjectByPhoneNumber/{phoneNumber}")
     public ResponseEntity<User> getuserbyphone(@PathVariable(value = "phoneNumber") String phoneNumber){
         User userData = userService.getUserAsObjectByphoneNumber(phoneNumber);
         Map<String, Object> response = new HashMap<>();
-            return new ResponseEntity(userData, HttpStatus.OK);
+        response.put("id",userData.getId());
+        response.put("firstName", userData.getFirstName());
+        response.put("lastName",userData.getLastName());
+        response.put("nationality",userData.getNationality());
+        response.put("phoneNumber", userData.getPhoneNumber());
+        response.put("address", userData.getAddress());
+        response.put("roles",userData.getRoles());
+        response.put("email",userData.getEmail());
+        response.put("cin", userData.getCin());
+        response.put("phoneVerified", userData.isPhoneVerified());
+        response.put("mailVerified",userData.isMailVerified());
+        response.put("acountVerified",userData.isAcountVerified());
+        response.put("avatar", userData.getAvatar());
+        response.put("birthDate",userData.getBirthDate());
+        response.put("CreatedAt",userData.getCreatedAt());
+        return new ResponseEntity(response, HttpStatus.OK);
     }
 
     // Update Password
@@ -191,9 +261,6 @@ public class UserRestController {
     }
 
 
-
-
-
     // Delete User By Id//
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "delete User By ID", response = User.class)
@@ -206,9 +273,6 @@ public class UserRestController {
     }
 
 
-
-
-
     // Delete All Users //
     @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Delete All Users", response = User.class)
@@ -219,9 +283,6 @@ public class UserRestController {
         resp.put("message", "All Users Deleted Successfully !");
         return new ResponseEntity<>(resp, HttpStatus.OK);
     }
-
-
-
 
 
     // Update User
@@ -262,8 +323,30 @@ public class UserRestController {
     }
 
 
+    @ApiOperation(value = "update email and address User By ID", response = User.class)
+    @PatchMapping("/updateAddressAndMail/{id}")
+    public ResponseEntity updateAddressAndMail(@RequestBody UpdateUserInfoDAO updateInfo,@PathVariable String id) throws Exception {
+        Optional<User> dbUser = userRepository.findById(id);
+        // Modify the values of the Ordnance object retrieved from the database
+        if(dbUser.isPresent()){
+            System.out.println("founded");
+            User userToEdit = dbUser.get();
+            userToEdit.setFirstName(updateInfo.getFirstName());
+            userToEdit.setLastName(updateInfo.getLastName());
+            userToEdit.setEmail(updateInfo.getEmail());
+            userToEdit.setAddress(updateInfo.getAddress());
+            this.userRepository.save(userToEdit);
+            return ResponseEntity.ok(dbUser.get());
+        }
+        else {
+            System.out.println("not found");
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+
     // Update User Verifications
-    @PreAuthorize("hasAuthority('ADMIN')")
+   // @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "activate User By ID", response = User.class)
     @PatchMapping("/Verify/{id}")
     public ResponseEntity<String> ActivateUserMailPhoneAccount(@RequestBody UserVerifiyInfos userverification, @PathVariable("id") String id){
@@ -271,8 +354,6 @@ public class UserRestController {
         // Modify the values of the Ordnance object retrieved from the database
         if(dbUser.isPresent()){
             User userToEdit = dbUser.get();
-            userToEdit.setMailVerified(userverification.isMailVerified());
-            userToEdit.setPhoneVerified(userverification.isPhoneVerified());
             userToEdit.setAcountVerified(userverification.isAcountVerified());
             this.userRepository.save(userToEdit);
             return ResponseEntity.ok("Verifications for user " + userToEdit.getFirstName() +" with id : "+userToEdit.getId()+" was successfully updated.");
@@ -281,9 +362,6 @@ public class UserRestController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
-
-
-
 
 
     // upload avatar
@@ -308,7 +386,7 @@ public class UserRestController {
 
 
     // Count all Users //
-    @PreAuthorize("hasAuthority('ADMIN')")
+//    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Count All Users", response = User.class)
     @GetMapping(value = "/Count")
     public ResponseEntity<Map<String, Object>> Count() {
@@ -316,11 +394,6 @@ public class UserRestController {
         response.put("Users",userRepository.count() );
          return new ResponseEntity<>(response, HttpStatus.OK);
     }
-
-
-
-
-
 
 
 }

@@ -1,5 +1,7 @@
 package com.example.User.Controller;
+import com.example.User.Model.Account;
 import com.example.User.Model.Branch;
+import com.example.User.Model.User;
 import com.example.User.Repository.BranchRepository;
 import com.example.User.Service.UserService;
 import io.swagger.annotations.ApiOperation;
@@ -13,10 +15,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @ApiOperation(value ="/api/branch", tags = "Branch Controller ")
 @RestController
@@ -39,8 +38,8 @@ public class BranchController {
     @PostMapping(value ="/save")
     public ResponseEntity<?> saveBranch(@RequestBody Branch branch) {
         userService.saveBranch(branch);
-        return new ResponseEntity("Branch added successfully \n Address:  "+branch.getAddress()+", belongs to Bank with ID " +
-                branch.getBankId()+"\n Opens at : "+branch.getOpenAt()+"\n Closes At : "+branch.getCloseAt(), HttpStatus.OK);
+        return new ResponseEntity("Branch added successfully \n Address:  "+branch.getAddress()+", belongs to Bank " +
+                branch.getBank()+"\n Opens at : "+branch.getOpenAt()+"\n Closes At : "+branch.getCloseAt(), HttpStatus.OK);
     }
 
 
@@ -71,6 +70,24 @@ public class BranchController {
     }
 
 
-    //////////////////////////////////////////////////////////////////////////////////////////////////
+    // Get Branch By ID //
+    @ApiOperation(value = "Get Branch By ID", response = Branch.class)
+    @GetMapping(value = "getBranchByID/{id}")
+    public ResponseEntity<User> getBranchByID(@PathVariable(value = "id") String id){
+        Optional<Branch> branchData = branchRepository.findById(id);
+        if(branchData.isPresent())
+        {
+          Branch BranchFound =  branchData.get();
+            Map<String, Object> response = new HashMap<>();
+            response.put("ID", BranchFound.getId());
+            response.put("Address", BranchFound.getAddress());
+            response.put("Opens At",BranchFound.getOpenAt());
+            response.put("Closes At",BranchFound.getCloseAt());
+            return new ResponseEntity(response, HttpStatus.OK);
+        }
+        else{
+            return new ResponseEntity("No Branch with Inserted ID Found ", HttpStatus.OK);
+        }
+    }
 
 }

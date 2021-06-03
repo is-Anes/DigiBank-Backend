@@ -23,26 +23,26 @@ public class Branch {
     private Date closeAt;
 
     @ApiModelProperty(notes="Bank that branch belongs to ", name = "Bank", required = true)
-    private String bankId;
+    private String bank;
 
 
     public Branch() {
     }
 
-    public Branch(String id, String address, Date openAt, Date closeAt, String bankId) {
+    public Branch(String id, String address, Date openAt, Date closeAt, String bank) {
         this.id = id;
         this.address = address;
         this.openAt = openAt;
         this.closeAt = closeAt;
-        this.bankId = bankId;
+        this.bank = bank;
     }
 
     public String getId() {
         return id;
     }
 
-    public String getBankId() {
-        return bankId;
+    public String getBank() {
+        return bank;
     }
 
     public String getAddress() {
@@ -74,6 +74,6 @@ public class Branch {
     }
 
     public void setBankId(String bankId) {
-        this.bankId = bankId;
+        this.bank = bank;
     }
 }

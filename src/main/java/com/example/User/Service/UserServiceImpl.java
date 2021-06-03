@@ -1,7 +1,5 @@
 package com.example.User.Service;
 import com.example.User.Model.*;
-import com.example.User.Model.Card.Card;
-import com.example.User.Model.Card.PhysicalCard;
 import com.example.User.Repository.*;
 import com.mongodb.MongoException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,6 +8,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
+
+import java.util.List;
 
 @Validated
 @Service
@@ -22,8 +22,6 @@ public class UserServiceImpl implements UserService{
     @Autowired
     private AccountRepository accountRepository;
 
-    @Autowired
-    private PhysicalCardRepository physicalcardRepository;
 
     @Autowired
     private TransactionRepository transactionRepository;
@@ -47,10 +45,6 @@ public class UserServiceImpl implements UserService{
         return accountRepository.save(account);
     }
 
-    @Override
-    public Card SaveCard(PhysicalCard PhysicalCard) {
-        return physicalcardRepository.save(PhysicalCard);
-    }
 
 
 
@@ -71,6 +65,13 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
+    public Branch getBranchByName(String bank) {
+            return branchRepository.findBybank(bank);
+    }
+
+
+
+    @Override
     public boolean getUserByphoneNumber(String phoneNumber) {
         if(userRepository.existsByPhoneNumber(phoneNumber))
             return true;
@@ -80,9 +81,17 @@ public class UserServiceImpl implements UserService{
     }
 
     @Override
+    public List<User> getAccountByPendingUser(Boolean acountVerified) {
+        return userRepository.findByacountVerified(acountVerified);
+    }
+
+
+    @Override
     public User getUserAsObjectByphoneNumber(String phoneNumber) {
         return userRepository.findByphoneNumber(phoneNumber);
     }
+
+
 
     @Override
     public Account getAccountById(String id) {
@@ -93,6 +102,14 @@ public class UserServiceImpl implements UserService{
         }
     }
 
+    @Override
+    public Account getAccountByUser(String user) {
+        return accountRepository.findByUser(user);
+    }
+
+    public Account getAccountByUserField(String user){
+        return accountRepository.findByUser(user);
+    }
     @Override
     public Branch saveBranch(Branch branch) {
         return  branchRepository.save(branch);

@@ -1,73 +1,177 @@
 package com.example.User.Model.Card;
 
-import org.springframework.data.mongodb.core.mapping.Document;
+import io.swagger.annotations.ApiModelProperty;
+import org.springframework.data.annotation.Id;
 
 import javax.validation.constraints.NotNull;
 import javax.validation.constraints.Size;
 import java.util.Date;
 
-@Document(collection = "Cards")
-public class PhysicalCard extends Card{
-    @NotNull(message = "deliveryType  can't be null")
+public class PhysicalCard {
+    @Id
+    private int id;
+
+    @ApiModelProperty(notes="Card Number", name = "CardNumber", required = true)
+    @NotNull(message = "card number can't be null")
+    private int cardNumber;
+
+
+
+    @ApiModelProperty(notes="Cvv of the Card", name = "CVV", required = true)
+    @NotNull(message = "card number can't be null")
+    private int cvv;
+
+    private String type;
+
+    @ApiModelProperty(notes="Balance to insert in card ", name = "Balance", required = true)
+    @NotNull(message = "balance can't be null")
+    private float balance;
+
+    @NotNull(message = "cardPlan can't be null")
+    private String cardPlan;
+
+    @NotNull(message = "onlinePayment can't be null")
+    private boolean onlinePayment;
+
+    @NotNull(message = "delivery type is a need")
     private String deliveryType;
-    @NotNull(message = "deliveryDate can't be null")
-    private Date deliveryDate;
-    @NotNull(message = "atm can't be null")
-    private boolean atm;
-    @NotNull(message = "tpe can't be null")
+
+    @NotNull(message = "Delevery Address")
+    private String deliveryAddress;
+
+    @ApiModelProperty(notes="Experation Date", name = "date", required = true)
+    private Date dateExp;
+
+
+    @ApiModelProperty(notes="The Card tpe", name = "tpe", required = true)
     private boolean tpe;
 
-    private Date dateExp;
+    @ApiModelProperty(notes="the card ATM", name = "atm", required = true)
+    private boolean atm;
+
+    @NotNull(message = "status")
+    private boolean status;
 
     public PhysicalCard() {
     }
 
-    public PhysicalCard(String id, @NotNull(message = "card number can't be null") @Size(min = 8, max = 8, message = "card number must be 8 characters") String cardNumber, @NotNull(message = "card number can't be null") @Size(min = 3, max = 3, message = "card number must be 8 characters") String cvv, @NotNull(message = "balance can't be null") float balance, @NotNull(message = "cardPlan can't be null") String cardPlan, @NotNull(message = "onlinePayment can't be null") boolean onlinePayment, @NotNull(message = "accountID can't be null") String accountID, boolean status, @NotNull(message = "deliveryType  can't be null") String deliveryType, @NotNull(message = "deliveryDate can't be null") Date deliveryDate, @NotNull(message = "atm can't be null") boolean atm, @NotNull(message = "tpe can't be null") boolean tpe, Date dateExp) {
-        super(id, cardNumber, cvv, balance, cardPlan, onlinePayment, accountID, status);
+    public PhysicalCard(int id,boolean status,Date dateExp, @NotNull(message = "card number can't be null") int cardNumber, @NotNull(message = "card number can't be null") int cvv, String type, @NotNull(message = "balance can't be null") float balance, @NotNull(message = "cardPlan can't be null") String cardPlan, @NotNull(message = "onlinePayment can't be null") boolean onlinePayment, @NotNull(message = "delivery type is a need") String deliveryType, @NotNull(message = "Delevery Address") String deliveryAddress, boolean tpe, boolean atm) {
+        this.id = id;
+        this.cardNumber = cardNumber;
+        this.cvv = cvv;
+        this.type = type;
+        this.balance = balance;
+        this.cardPlan = cardPlan;
+        this.onlinePayment = onlinePayment;
         this.deliveryType = deliveryType;
-        this.deliveryDate = deliveryDate;
-        this.atm = atm;
+        this.deliveryAddress = deliveryAddress;
         this.tpe = tpe;
+        this.atm = atm;
         this.dateExp = dateExp;
+        this.status = status;
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    public boolean getStatus() {
+        return status;
+    }
+
+    public void setStatus(boolean status) {
+        this.status = status;
+    }
+
+    public Date getDateExp(){
+        return dateExp;
+    }
+
+    public void setDateExp(Date dateExp) {
+        this.dateExp = dateExp;
+    }
+
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    public int getCardNumber() {
+        return cardNumber;
+    }
+
+    public void setCardNumber(int cardNumber) {
+        this.cardNumber = cardNumber;
+    }
+
+    public int getCvv() {
+        return cvv;
+    }
+
+    public void setCvv(int cvv) {
+        this.cvv = cvv;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public float getBalance() {
+        return balance;
+    }
+
+    public void setBalance(float balance) {
+        this.balance = balance;
+    }
+
+    public String getCardPlan() {
+        return cardPlan;
+    }
+
+    public void setCardPlan(String cardPlan) {
+        this.cardPlan = cardPlan;
+    }
+
+    public boolean isOnlinePayment() {
+        return onlinePayment;
+    }
+
+    public void setOnlinePayment(boolean onlinePayment) {
+        this.onlinePayment = onlinePayment;
     }
 
     public String getDeliveryType() {
         return deliveryType;
     }
 
-    public Date getDeliveryDate() {
-        return deliveryDate;
-    }
-
-    public boolean getAtm() {
-        return atm;
-    }
-
-    public boolean getTpe() {
-        return tpe;
-    }
-
-    public Date getDateExp() {
-        return dateExp;
-    }
-
     public void setDeliveryType(String deliveryType) {
         this.deliveryType = deliveryType;
     }
 
-    public void setDeliveryDate(Date deliveryDate) {
-        this.deliveryDate = deliveryDate;
+    public String getDeliveryAddress() {
+        return deliveryAddress;
     }
 
-    public void setAtm(boolean atm) {
-        this.atm = atm;
+    public void setDeliveryAddress(String deliveryAddress) {
+        this.deliveryAddress = deliveryAddress;
+    }
+
+    public boolean isTpe() {
+        return tpe;
     }
 
     public void setTpe(boolean tpe) {
         this.tpe = tpe;
     }
 
-    public void setDateExp(Date dateExp) {
-        this.dateExp = dateExp;
+    public boolean isAtm() {
+        return atm;
+    }
+
+    public void setAtm(boolean atm) {
+        this.atm = atm;
     }
 }
