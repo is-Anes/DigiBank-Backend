@@ -1,10 +1,12 @@
 package com.example.User.Service;
 
+import com.example.User.DAO.TransactionDAO.TransactionDAO;
 import com.example.User.Model.*;
 
 import java.util.List;
 
 public interface UserService {
+
 
    Account SaveAccount(Account account);
 
@@ -29,15 +31,21 @@ public interface UserService {
 
    public  Account getAccountByUser (String user);
 
+   public  Transaction getTransactionByAccount(int senderAccountNumber);
+
    Branch saveBranch(Branch branch);
 
    Bank saveBank(Bank bank);
 
    public Account getAccountByUserField(String user);
 
+   public Account getAccountByAccountNumber(String accountNumber);
 
 
+   public List<Transaction> queryTransaction (String accountNumber);
 
+
+   public List<TransactionDAO> queryTransactions(String accountNumber);
 
 
 

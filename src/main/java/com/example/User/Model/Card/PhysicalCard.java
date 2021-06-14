@@ -16,6 +16,7 @@ public class PhysicalCard {
     private int cardNumber;
 
 
+    private String color;
 
     @ApiModelProperty(notes="Cvv of the Card", name = "CVV", required = true)
     @NotNull(message = "card number can't be null")
@@ -55,7 +56,7 @@ public class PhysicalCard {
     public PhysicalCard() {
     }
 
-    public PhysicalCard(int id,boolean status,Date dateExp, @NotNull(message = "card number can't be null") int cardNumber, @NotNull(message = "card number can't be null") int cvv, String type, @NotNull(message = "balance can't be null") float balance, @NotNull(message = "cardPlan can't be null") String cardPlan, @NotNull(message = "onlinePayment can't be null") boolean onlinePayment, @NotNull(message = "delivery type is a need") String deliveryType, @NotNull(message = "Delevery Address") String deliveryAddress, boolean tpe, boolean atm) {
+    public PhysicalCard(int id,String color, boolean status,Date dateExp, @NotNull(message = "card number can't be null") int cardNumber, @NotNull(message = "card number can't be null") int cvv, String type, @NotNull(message = "balance can't be null") float balance, @NotNull(message = "cardPlan can't be null") String cardPlan, @NotNull(message = "onlinePayment can't be null") boolean onlinePayment, @NotNull(message = "delivery type is a need") String deliveryType, @NotNull(message = "Delevery Address") String deliveryAddress, boolean tpe, boolean atm) {
         this.id = id;
         this.cardNumber = cardNumber;
         this.cvv = cvv;
@@ -69,10 +70,19 @@ public class PhysicalCard {
         this.atm = atm;
         this.dateExp = dateExp;
         this.status = status;
+        this.color = color;
     }
 
     public int getId() {
         return id;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
     }
 
     public boolean getStatus() {

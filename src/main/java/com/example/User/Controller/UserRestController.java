@@ -1,8 +1,5 @@
 package com.example.User.Controller;
-import com.example.User.DAO.UpdateAvatar;
-import com.example.User.DAO.UpdateUserInfoDAO;
-import com.example.User.DAO.UserPasswordDAO;
-import com.example.User.DAO.UserVerifiyInfos;
+import com.example.User.DAO.*;
 import com.example.User.Model.Account;
 import com.example.User.Model.User;
 import com.example.User.Repository.UserRepository;
@@ -63,7 +60,6 @@ public class UserRestController {
    @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllUsers(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
        try {
-          // System.out.println(token);
             List<User> user = new ArrayList<User>();
             Pageable paging = PageRequest.of(page, size);
             Page<User> pageTuts;
@@ -88,33 +84,78 @@ public class UserRestController {
 
     // Add User
     @ApiOperation(value = "Register a user", response = User.class)
-    @PostMapping(value ="/save")
-    public ResponseEntity<Map<String, Object>> Register( @RequestBody User user ) {
-            if(user.getCodePIN().length() == 4 ){
+    @RequestMapping(value ="/save", method = RequestMethod.POST, consumes = { "multipart/form-data" })
+    public ResponseEntity<Map<String, Object>> Register(@ModelAttribute KYCPhotos kycPhotos) {
+            if(kycPhotos.getCodePIN().length() == 4 ){
+
+                User user = new User();
                 try {
                     Pattern p = Pattern.compile("[0-9]");
-                    Matcher m = p.matcher(user.getCodePIN());
+                    Matcher m = p.matcher(kycPhotos.getCodePIN());
                     boolean b = m.find();
                     if (b) {
                         try{
-                            user.setCodePIN(passwordEncoder.encode(user.getCodePIN()));
+
+                            user.setCodePIN(passwordEncoder.encode(kycPhotos.getCodePIN()));
                             user.setCreatedAt(new Date());
+                            user.setFirstName(kycPhotos.getFirstName());
+                            user.setLastName(kycPhotos.getLastName());
+                            user.setAddress(kycPhotos.getAddress());
+                            user.setEmail(kycPhotos.getEmail());
+                            user.setCin(kycPhotos.getCin());
+                            user.setNationality(kycPhotos.getNationality());
+                            user.setPhoneNumber(kycPhotos.getPhoneNumber());
+                            user.setAcountVerified(kycPhotos.isAcountVerified());
+                            user.setMailVerified(kycPhotos.isMailVerified());
+                            user.setPhoneVerified(kycPhotos.isPhoneVerified());
+                            //save
                             User userAdded = userRepository.save(user);
+
+                            StringBuilder fileNames = new StringBuilder();
+                            String uploadDir = "/Users/macbookpro/Downloads/Developer/Uploads/"+userAdded.getId()+"/";
+                            String frontID = "frontID";
+                            String backID = "backID";
+                            String facePhoto = "facePhoto";
+                            if(kycPhotos.getFiles() != null){
+                                for (MultipartFile file : kycPhotos.getFiles()) {
+                                    fileNames.append(file.getOriginalFilename()+" ");
+                                    try {
+                                        if(!Files.isDirectory(Paths.get("/Users/macbookpro/Downloads/Developer/Uploads/"+userAdded.getId()+"/"))){
+                                            Files.createDirectory(Path.of("/Users/macbookpro/Downloads/Developer/Uploads/"+userAdded.getId()+"/"));
+                                        }
+                                    } catch (IOException e) {
+                                        e.printStackTrace();
+                                    }
+                                }
+
+                                storageService.save(kycPhotos.getFiles()[0],uploadDir,frontID);
+                                storageService.save(kycPhotos.getFiles()[1],uploadDir,backID);
+                                storageService.save(kycPhotos.getFiles()[2],uploadDir,facePhoto);
+
+                                user.setFrontID(uploadDir+frontID+"."+FilenameUtils.getExtension(kycPhotos.getFiles()[0].getOriginalFilename()));
+                                user.setBackID(uploadDir+backID+"."+FilenameUtils.getExtension(kycPhotos.getFiles()[1].getOriginalFilename()));
+                                user.setFacePhoto(uploadDir+facePhoto+"."+FilenameUtils.getExtension(kycPhotos.getFiles()[2].getOriginalFilename()));
+
+                            }
+                            //update user photo
+                            User userUpdated = userRepository.save(user);
+
                             Map<String, Object> response = new HashMap<>();
-                            response.put("firstName", userAdded.getFirstName());
-                            response.put("lastName",userAdded.getLastName());
-                            response.put("nationality",userAdded.getNationality());
-                            response.put("phoneNumber", userAdded.getPhoneNumber());
-                            response.put("address", userAdded.getAddress());
-                            response.put("roles",userAdded.getRoles());
-                            response.put("email",userAdded.getEmail());
-                            response.put("cin", userAdded.getCin());
-                            response.put("phoneVerified", userAdded.isPhoneVerified());
-                            response.put("mailVerified",userAdded.isMailVerified());
-                            response.put("acountVerified",userAdded.isAcountVerified());
-                            response.put("avatar", userAdded.getAvatar());
-                            response.put("birthDate",userAdded.getBirthDate());
-                            response.put("CreatedAt",userAdded.getCreatedAt());
+                            response.put("id",userUpdated.getId());
+                            response.put("firstName", userUpdated.getFirstName());
+                            response.put("lastName",userUpdated.getLastName());
+                            response.put("nationality",userUpdated.getNationality());
+                            response.put("phoneNumber", userUpdated.getPhoneNumber());
+                            response.put("address", userUpdated.getAddress());
+                            response.put("roles",userUpdated.getRoles());
+                            response.put("email",userUpdated.getEmail());
+                            response.put("cin", userUpdated.getCin());
+                            response.put("phoneVerified", userUpdated.isPhoneVerified());
+                            response.put("mailVerified",userUpdated.isMailVerified());
+                            response.put("acountVerified",userUpdated.isAcountVerified());
+                            response.put("avatar", userUpdated.getAvatar());
+                            response.put("birthDate",userUpdated.getBirthDate());
+                            response.put("CreatedAt",userUpdated.getCreatedAt());
                             return new ResponseEntity(response, HttpStatus.OK);
                         }catch (ConstraintViolationException e){
                             return new ResponseEntity(e.getMessage(), HttpStatus.BAD_REQUEST);
@@ -286,39 +327,47 @@ public class UserRestController {
 
 
     // Update User
-   @PreAuthorize("hasAuthority('USER')")
+   //@PreAuthorize("hasAuthority('USER')")
     @ApiOperation(value = "Update User By ID", response = User.class)
    @RequestMapping(value = "/Update/{id}" , method = RequestMethod.POST, consumes = { "multipart/form-data" })
-            public ResponseEntity<UpdateUserInfoDAO> updateAdressEmailAndAvatar(@ModelAttribute UpdateUserInfoDAO updateInfo,@RequestParam("files") MultipartFile[] files,  @PathVariable("id") String id){
+            public ResponseEntity<Map<String, Object>> updateAdressEmailAndAvatar(@ModelAttribute UpdateUserInfoDAO updateInfo,  @PathVariable("id") String id){
         Optional<User> dbUser = userRepository.findById(id);
         if(dbUser.isPresent()){
+            User userToEdit = dbUser.get();
             StringBuilder fileNames = new StringBuilder();
             String uploadDir = "/Users/macbookpro/Downloads/Developer/Uploads/"+dbUser.get().getId()+"/";
             String filename = "Avatar";
-            for (MultipartFile file : files) {
-                Path fileNameAndPath = Paths.get(uploadDirectory, file.getOriginalFilename());
-                fileNames.append(file.getOriginalFilename()+" ");
-                try {
-
-                    Files.createDirectory(Path.of("/Users/macbookpro/Downloads/Developer/Uploads/"+dbUser.get().getId()+"/"));
-                } catch (IOException e) {
-                    e.printStackTrace();
+            if(updateInfo.getFiles() != null){
+                for (MultipartFile file : updateInfo.getFiles()) {
+                    fileNames.append(file.getOriginalFilename()+" ");
+                    try {
+                            if(!Files.isDirectory(Paths.get("/Users/macbookpro/Downloads/Developer/Uploads/"+dbUser.get().getId()+"/"))){
+                                Files.createDirectory(Path.of("/Users/macbookpro/Downloads/Developer/Uploads/"+dbUser.get().getId()+"/"));
+                            }
+                    } catch (IOException e) {
+                        e.printStackTrace();
+                    }
                 }
+
+                storageService.save(updateInfo.getFiles()[0],uploadDir,filename);
+                userToEdit.setAvatar(uploadDir+filename+"."+FilenameUtils.getExtension(updateInfo.getFiles()[0].getOriginalFilename()));
             }
 
-          System.out.println("hahahahahahhaha"+storageService.save(files[0],uploadDir,filename));
-            User userToEdit = dbUser.get();
+
+
             userToEdit.setEmail(updateInfo.getEmail());
             userToEdit.setAddress(updateInfo.getAddress());
-            userToEdit.setAvatar(uploadDir+filename+"."+FilenameUtils.getExtension(files[0].getOriginalFilename()));
             this.userRepository.save(userToEdit);
-            return ResponseEntity.ok(updateInfo);
+
+            return new ResponseEntity(userToEdit, HttpStatus.OK);
+
 
 
         }
         else {
-            System.out.println("User Not Found ");
-            return ResponseEntity.ok(updateInfo);
+            Map<String, Object> response = new HashMap<>();
+            response.put("message","User Not Found" );
+            return new ResponseEntity<>(response, HttpStatus.OK);
         }
     }
 

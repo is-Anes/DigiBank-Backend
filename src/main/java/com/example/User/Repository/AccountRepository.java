@@ -11,4 +11,6 @@ public interface AccountRepository extends MongoRepository<Account, String> {
     Page<Account> findAll(Pageable pegeable);
 
     Account findByUser(String user);
+
+    Account findByaccountNumber(String accountNumber);
 }

@@ -16,66 +16,67 @@ public class Transaction {
     private String id;
 
     @ApiModelProperty(notes="Sender's Account ID", name = "SENDER", required = true)
-    private Account senderAccount;
+    private String senderAccountNumber;
 
     @ApiModelProperty(notes="Receiver's Account ID", name = "RECEIVER", required = true)
-    private Account receiverAccount;
+    private String receiverAccountNumber;
 
-    @ApiModelProperty(notes="Transaction Date", name = "TranscationDate", required = true)
-    @DateTimeFormat(pattern="MM/dd/yyyy")
-    @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy")
-    private Date transactionDate;
+
 
     @ApiModelProperty(notes="The Amount Of Money Sent", name = "AmountSent", required = true)
     @NotNull(message = "A transaction amount cannot be null")
     float amountSent;
 
+    private  Date createdAt;
+
     public Transaction() {
     }
 
-    public Transaction(String id, Account senderAccount, Account receiverAccount, @NotNull(message = "birthdate cannot be null and should be MM/dd/yyyy") Date transactionDate, float amountSent) {
+    public Transaction(String id, String senderAccountNumber, String receiverAccountNumber, @NotNull(message = "A transaction amount cannot be null") float amountSent, Date createdAt) {
         this.id = id;
-        this.senderAccount = senderAccount;
-        this.receiverAccount = receiverAccount;
-        this.transactionDate = transactionDate;
+        this.senderAccountNumber = senderAccountNumber;
+        this.receiverAccountNumber = receiverAccountNumber;
         this.amountSent = amountSent;
+        this.createdAt = createdAt;
     }
 
-
-    public String getId() { return id; }
-
-    public Account getSenderAccount() {
-        return senderAccount;
+    public String getId() {
+        return id;
     }
 
-    public Account getReceiverAccount() {
-        return receiverAccount;
+    public void setId(String id) {
+        this.id = id;
     }
 
-    public Date getTransactionDate() {
-        return transactionDate;
+    public String getSenderAccountNumber() {
+        return senderAccountNumber;
+    }
+
+    public void setSenderAccountNumber(String senderAccountNumber) {
+        this.senderAccountNumber = senderAccountNumber;
+    }
+
+    public String getReceiverAccountNumber() {
+        return receiverAccountNumber;
+    }
+
+    public void setReceiverAccountNumber(String receiverAccountNumber) {
+        this.receiverAccountNumber = receiverAccountNumber;
     }
 
     public float getAmountSent() {
         return amountSent;
     }
 
-    public void setId(String id) { this.id = id; }
-
-    public void setSenderAccount(Account senderAccount) {
-        this.senderAccount = senderAccount;
-    }
-
-    public void setReceiverAccount(Account receiverAccount) {
-        this.receiverAccount = receiverAccount;
-    }
-
-    public void setTransactionDate(Date transactionDate) {
-        this.transactionDate = transactionDate;
-    }
-
     public void setAmountSent(float amountSent) {
         this.amountSent = amountSent;
     }
 
+    public Date getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(Date createdAt) {
+        this.createdAt = createdAt;
+    }
 }

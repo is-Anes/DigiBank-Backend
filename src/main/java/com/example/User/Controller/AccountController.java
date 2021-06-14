@@ -1,4 +1,5 @@
 package com.example.User.Controller;
+import com.example.User.DAO.UpdateFreez;
 import com.example.User.Model.Account;
 import com.example.User.Model.Branch;
 import com.example.User.Model.Card.PhysicalCard;
@@ -17,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
+import org.apache.commons.lang3.ArrayUtils;
 
 import javax.validation.ConstraintViolationException;
 import java.util.*;
@@ -38,7 +40,7 @@ public class AccountController {
     private UserService userService;
 
     Random rn = new Random();
-    int accountNumber = rn.nextInt(99999999) + 1;
+    String accountNumber =  String.valueOf(rn.nextInt(99999999) + 1);
     int cardNumber = rn.nextInt(99999999) + 1;
     int cvv = rn.nextInt(999) + 1;
 
@@ -82,6 +84,7 @@ public class AccountController {
         try{
             account.setAccountNumber((accountNumber));
             account.setCard(new ArrayList());
+            account.setBeneficiaries(new ArrayList());
             User UserToUpdate = userService.getUserById(id);
             account.setUser(UserToUpdate.getId());
             accountRepository.save(account);
@@ -120,7 +123,30 @@ public class AccountController {
         response.put("Balance",AccountData.getBalance());
         response.put("Bank",branch.getBank());
         response.put("Branch",branch.getAddress());
-        response.put("Cards", AccountData.getCard());
+      //  response.put("Cards", AccountData.getCard());
+        return new ResponseEntity(response, HttpStatus.OK);
+    }
+
+
+    // Get Only Cards By account //
+    @ApiOperation(value = "Get cards By account ID", response = Account.class)
+    @GetMapping(value = "getCardsByAccount/{id}")
+    public ResponseEntity<Account> getCardsByAccount(@PathVariable(value = "id") String id){
+        Account Accountdata = userService.getAccountById(id);
+        Map<String, Object> response = new HashMap<>();
+         response.put("card", Accountdata.getCard());
+        return new ResponseEntity(response, HttpStatus.OK);
+    }
+
+    // Remove Card //
+    @ApiOperation(value = "Remove Card", response = Account.class)
+    @DeleteMapping(value = "removeCard/{id}")
+    public ResponseEntity<Account> removeCard(@PathVariable(value = "id") String id, @RequestParam(defaultValue = "1") int index){
+        Account Accountdata = userService.getAccountById(id);
+        Accountdata.getCard().remove(index);
+        accountRepository.save(Accountdata);
+        Map<String, Object> response = new HashMap<>();
+        response.put("card", Accountdata.getCard());
         return new ResponseEntity(response, HttpStatus.OK);
     }
 
@@ -128,10 +154,12 @@ public class AccountController {
     @ApiOperation(value = "Get An Account By User ID", response = Account.class)
     @GetMapping(value = "getAccountByPendingUser")
     public ResponseEntity<Map<String, Object>> getAccountByPendingUser(){
-        List<User>  PendingUser = (List<User>) userService.getAccountByPendingUser(false);
+        List<User>  PendingUser =  userService.getAccountByPendingUser(false);
 
         return new ResponseEntity(PendingUser, HttpStatus.OK);
     }
+
+
 
 
     // Get Account By Active USer //
@@ -141,6 +169,21 @@ public class AccountController {
         List<User>  PendingUser = (List<User>) userService.getAccountByPendingUser(true);
 
         return new ResponseEntity(PendingUser, HttpStatus.OK);
+    }
+
+    // get Account by Account Number
+    @ApiOperation(value = "Get An Account By Account Number", response = Account.class)
+    @GetMapping(value = "getAccountByAccountNumber/{accountNumber}")
+    public ResponseEntity<Account> getAccountByAccountNumber(@PathVariable(value = "accountNumber") String accountNumber ){
+        Account accountFound = userService.getAccountByAccountNumber(accountNumber);
+        Map<String, Object> response = new HashMap<>();
+        response.put("id",accountFound.getId());
+        response.put("accountNumber",accountFound.getAccountNumber());
+        response.put("balance",accountFound.getBalance());
+        response.put("branch",accountFound.getBranch());
+        response.put("user",accountFound.getUser());
+        response.put("card",accountFound.getCard());
+        return new ResponseEntity(response, HttpStatus.OK);
     }
 
 
@@ -179,6 +222,7 @@ public class AccountController {
         physicalCard.setStatus(physicalCard.getStatus());
         physicalCard.setCardNumber((cardNumber));
         physicalCard.setCvv(cvv);
+        physicalCard.setColor(physicalCard.getColor());
         physicalCard.setCardPlan(physicalCard.getCardPlan());
         physicalCard.setBalance(Accountdata.getBalance());
         physicalCard.setDateExp(physicalCard.getDateExp());
@@ -198,18 +242,54 @@ public class AccountController {
 
 
     // Update Account //
-    @PreAuthorize("hasAuthority('ADMIN')")
     @ApiOperation(value = "Update An Account", response = Account.class)
     @PatchMapping("/Update/{id}")
     public ResponseEntity<String> update(@RequestBody Account account, @PathVariable("id") String id){
         Optional<Account> dbAccount = accountRepository.findById(id);
-        // Modify the values of the Ordonnance object retrieved from the database
+        // Modify the values of the object retrieved from the database
         if(dbAccount.isPresent()){
             Account accountToEdit = dbAccount.get();
             accountToEdit.setAccountNumber(account.getAccountNumber());
             accountToEdit.setBalance(account.getBalance());
+            accountToEdit.setBeneficiaries(account.getBeneficiaries());
             this.accountRepository.save(accountToEdit);
-            return ResponseEntity.ok("Account number :  " + account.getAccountNumber() + " was successfully updated.");
+            return ResponseEntity.ok("Account number: " + account.getAccountNumber() + " was successfully updated.");
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+    // freez card //
+    @ApiOperation(value = "Update An Account", response = Account.class)
+    @PostMapping("/freezCard/{id}")
+    public ResponseEntity<String> freezCard(@RequestBody UpdateFreez updateFreez, @PathVariable("id") String id){
+        Optional<Account> dbAccount = accountRepository.findById(id);
+        // Modify the values of the object retrieved from the database
+        if(dbAccount.isPresent()){
+            Account accountToEdit = dbAccount.get();
+            ArrayList cardToEdit = accountToEdit.getCard();
+            System.out.println(cardToEdit);
+            if(updateFreez.getType().equals("Physical")){
+                System.out.println(cardToEdit);
+                PhysicalCard p = (PhysicalCard) cardToEdit.get(updateFreez.getIndex());
+                p.setStatus(updateFreez.getStatus());
+                cardToEdit.set(updateFreez.getIndex(),p);
+
+            }else {
+                System.out.println(cardToEdit);
+                VirtualCard c = (VirtualCard) cardToEdit.get(updateFreez.getIndex());
+                c.setStatus(updateFreez.getStatus());
+                cardToEdit.set(updateFreez.getIndex(),c);
+            }
+
+            this.accountRepository.save(accountToEdit);
+            if(updateFreez.getStatus() == true){
+                return ResponseEntity.ok("Card was successfully Unfrozen.");
+            }
+            else {
+                return ResponseEntity.ok("Card was successfully frozen.");
+            }
         }
         else {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);

@@ -16,7 +16,7 @@ public class Account {
 
     @ApiModelProperty(notes="The number of the account", name = "Account Number", required = true)
     @NotNull(message = "Account number can't be null")
-    private int accountNumber;
+    private String accountNumber;
 
     @ApiModelProperty(notes="Account's Balance", name = "Balance", required = true)
     @NotNull(message = "Balance must be inserted !")
@@ -36,18 +36,20 @@ public class Account {
     @ApiModelProperty(notes="Cards associated with the account", name = "cards", required = true)
     private ArrayList card;
 
+    private ArrayList beneficiaries;
 
     //constructor with no
     public Account() {
     }
 
-    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") int accountNumber, @NotNull(message = "Balance must be inserted !") float balance, @NotNull(message = "Branch ID must be inserted !") String branch, String user, ArrayList card) {
+    public Account(String id, @NotNull(message = "Account number can't be null") @Size(min = 8, max = 8, message = "Account number must be 8 characters") String accountNumber, @NotNull(message = "Balance must be inserted !") float balance, @NotNull(message = "Branch ID must be inserted !") String branch, String user, ArrayList card, ArrayList beneficiaries) {
         this.id = id;
         this.accountNumber = accountNumber;
         this.balance = balance;
         this.branch = branch;
         this.user = user;
         this.card = card;
+        this.beneficiaries= beneficiaries;
     }
 
 //GETTERS
@@ -56,7 +58,7 @@ public class Account {
         return id;
     }
 
-    public int getAccountNumber() {
+    public String getAccountNumber() {
         return accountNumber;
     }
 
@@ -76,13 +78,15 @@ public class Account {
         return card;
     }
 
+    public ArrayList getBeneficiaries(){ return beneficiaries;}
+
     //SETTERS
 
     public void setId(String id) {
         this.id = id;
     }
 
-    public void setAccountNumber(int accountNumber) {
+    public void setAccountNumber(String accountNumber) {
         this.accountNumber = accountNumber;
     }
 
@@ -101,4 +105,6 @@ public class Account {
     public void setCard(ArrayList card) {
         this.card = card;
     }
+
+    public void setBeneficiaries(ArrayList beneficiaries){this.beneficiaries= beneficiaries;}
 }

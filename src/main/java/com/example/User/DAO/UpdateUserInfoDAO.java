@@ -14,17 +14,19 @@ public class UpdateUserInfoDAO {
     private String lastName;
 
     private String avatar;
+    private MultipartFile[] files;
 
 
     public UpdateUserInfoDAO() {
     }
 
-    public UpdateUserInfoDAO(String address, String email, String firstName, String lastName, String avatar) {
+    public UpdateUserInfoDAO(String address, String email, String firstName, String lastName, String avatar, MultipartFile[] files) {
         this.address = address;
         this.email = email;
         this.firstName = firstName;
         this.lastName = lastName;
         this.avatar = avatar;
+        this.files = files;
     }
 
     public String getAddress() {
@@ -65,5 +67,13 @@ public class UpdateUserInfoDAO {
 
     public void setAvatar(String avatar) {
         this.avatar = avatar;
+    }
+
+    public MultipartFile[] getFiles() {
+        return files;
+    }
+
+    public void setFiles(MultipartFile[] files) {
+        this.files = files;
     }
 }

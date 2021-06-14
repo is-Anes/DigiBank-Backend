@@ -31,54 +31,29 @@ public class User {
     @Id
     private String id;
 
-    @ApiModelProperty(notes="first name of the user", name = "first name", required = true)
-    @NotNull(message = "firstName cannot be null")
-    @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters")
     private String firstName;
 
-    @ApiModelProperty(notes="last name of the user", name = "last name", required = true)
-    @NotNull(message = "Lastname cannot be null")
-    @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters")
     private String lastName;
 
-    @ApiModelProperty(notes="nationality of the user", name = "nationality", required = true)
-    @NotBlank
-    @NotNull(message = "Country cannot be null")
-    @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters")
     private String nationality;
 
-    @ApiModelProperty(notes="Phone number of the user", name = "Phone number", required = true)
-    @NotNull(message = "PhoneNumber cannot be null")
-    @Length(min = 8, max = 8,message ="Phone Number must be 8 numbers")
     private String phoneNumber;
 
-    @ApiModelProperty(notes="Address of the user", name = "Address", required = true)
-    @NotNull(message = "address cannot be null")
-    @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters")
     private String address;
 
-    @ApiModelProperty(notes="Role of the user", name = "Role", required = true)
-    @NotNull(message = "role cannot be null")
     private String roles;
 
-    @ApiModelProperty(notes="Email of the user", name = "Email", required = true)
-    @Size(max = 50)
-    @Email(message = "Email should be valid")
+
     private String email;
 
-    @ApiModelProperty(notes="Birth date of the user", name = "BirthDate", required = true)
     private Date birthDate;
 
-    @ApiModelProperty(notes="CIN number of the user", name = "CIN", required = true)
-    @NotNull(message = "CIN cannot be null")
-    @Size(min = 8, max = 8, message = "CIN must be 8 characters")
+
     private String cin;
 
 
-    @ApiModelProperty(notes="Phone Verification", name = "PhoneVerification", required = true)
     private boolean phoneVerified;
 
-    @ApiModelProperty(notes="email Verification", name = "MailVerification", required = true)
     private boolean mailVerified;
 
     @ApiModelProperty(notes="Account Verification Verification", name = "AccountVerification")
@@ -86,6 +61,12 @@ public class User {
 
     @ApiModelProperty(notes="User's Avatar", name = "Avatar")
     private String avatar;
+
+    private String frontID;
+
+    private String backID;
+
+    private String facePhoto;
 
     @ApiModelProperty(notes="PIN CODE", name = "PIN", required = true)
     private String codePIN;
@@ -99,7 +80,7 @@ public class User {
 
     // CONSTRUCTOR PARAM
 
-    public User(String id, @NotNull(message = "firstName cannot be null") @Size(min = 3, max = 20, message = "firstName must be between 3 and 20 characters") String firstName, @NotNull(message = "Lastname cannot be null") @Size(min = 3, max = 20, message = "lastName must be between 3 and 20 characters") String lastName, @NotNull(message = "Country cannot be null") @Size(min = 3, max = 20, message = "Country must be between 3 and 20 characters") String nationality, @NotNull(message = "PhoneNumber cannot be null") String phoneNumber, @NotNull(message = "address cannot be null") @Size(min = 3, max = 20, message = "address must be between 3 and 50 characters") String address, @NotNull(message = "role cannot be null") String roles, @Size(max = 50) String email, Date birthDate, @NotNull(message = "CIN cannot be null") @Size(min = 8, max = 8, message = "CIN must be 8 characters") String cin, boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String codePIN, Date createdAt) {
+    public User(String id, String firstName, String lastName, String nationality, String phoneNumber, String address, String roles, String email, Date birthDate, String cin, boolean phoneVerified, boolean mailVerified, boolean acountVerified, String avatar, String frontID, String backID, String facePhoto, String codePIN, Date createdAt) {
         this.id = id;
         this.firstName = firstName;
         this.lastName = lastName;
@@ -114,6 +95,9 @@ public class User {
         this.mailVerified = mailVerified;
         this.acountVerified = acountVerified;
         this.avatar = avatar;
+        this.frontID = frontID;
+        this.backID = backID;
+        this.facePhoto = facePhoto;
         this.codePIN = codePIN;
         this.createdAt = createdAt;
     }
@@ -186,6 +170,18 @@ public class User {
         return codePIN;
     }
 
+    public String getFrontID() {
+        return frontID;
+    }
+
+    public String getBackID() {
+        return backID;
+    }
+
+    public String getFacePhoto() {
+        return facePhoto;
+    }
+
     //SETTERS
 
 
@@ -253,7 +249,16 @@ public class User {
         this.codePIN = codePIN;
     }
 
+    public void setFrontID(String frontID) {
+        this.frontID = frontID;
+    }
 
+    public void setBackID(String backID) {
+        this.backID = backID;
+    }
 
+    public void setFacePhoto(String facePhoto) {
+        this.facePhoto = facePhoto;
+    }
 }
 
