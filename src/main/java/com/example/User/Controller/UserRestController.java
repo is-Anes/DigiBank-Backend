@@ -112,7 +112,7 @@ public class UserRestController {
                             User userAdded = userRepository.save(user);
 
                             StringBuilder fileNames = new StringBuilder();
-                            String uploadDir = "/Users/macbookpro/Downloads/Developer/Uploads/"+userAdded.getId()+"/";
+                            String uploadDir = "/var/www/upload/"+userAdded.getId()+"/";
                             String frontID = "frontID";
                             String backID = "backID";
                             String facePhoto = "facePhoto";
@@ -120,8 +120,8 @@ public class UserRestController {
                                 for (MultipartFile file : kycPhotos.getFiles()) {
                                     fileNames.append(file.getOriginalFilename()+" ");
                                     try {
-                                        if(!Files.isDirectory(Paths.get("/Users/macbookpro/Downloads/Developer/Uploads/"+userAdded.getId()+"/"))){
-                                            Files.createDirectory(Path.of("/Users/macbookpro/Downloads/Developer/Uploads/"+userAdded.getId()+"/"));
+                                        if(!Files.isDirectory(Paths.get("/var/www/upload/"+userAdded.getId()+"/"))){
+                                            Files.createDirectory(Path.of("/var/www/upload/"+userAdded.getId()+"/"));
                                         }
                                     } catch (IOException e) {
                                         e.printStackTrace();
@@ -420,7 +420,7 @@ public class UserRestController {
             if(file.getContentType().equals("image/jpeg") || file.getContentType().equals("image/png"))
             {
                 System.out.println("TYPEEE : "+file.getContentType());
-                String uploadDir = "/Users/macbookpro/Downloads/Developer/Uploads/";
+                String uploadDir = "http://146.59.146.225/Uploads/";
                 String filename = "Avatar";
                 storageService.save(file,uploadDir,filename);
                 System.out.println("File : "+file);

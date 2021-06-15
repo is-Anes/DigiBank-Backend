@@ -2,6 +2,7 @@ package com.example.User.Controller;
 import com.example.User.DAO.TransactionDAO.TransactionDAO;
 import com.example.User.Model.Account;
 import com.example.User.Model.Transaction;
+import com.example.User.Model.User;
 import com.example.User.Repository.TransactionRepository;
 import com.example.User.Service.UserService;
 import io.swagger.annotations.ApiOperation;
@@ -31,7 +32,8 @@ public class TransactionController {
     private UserService userService;
     @Autowired
     private AccountController accountController;
-    //////////////////////////////////////////////////////////////////////////////////////////////////
+
+    private UserRestController userRestController;
 
 
     // Add Transaction
@@ -109,7 +111,7 @@ public class TransactionController {
             response.put("totalPages", pageTuts.getTotalPages());
             return new ResponseEntity<>(response, HttpStatus.OK);
         } catch (Exception e) {
-            return new ResponseEntity<>(null, HttpStatus.INTERNAL_SERVER_ERROR);
+            return new ResponseEntity(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
 
