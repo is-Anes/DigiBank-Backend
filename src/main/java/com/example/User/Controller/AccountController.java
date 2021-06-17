@@ -1,4 +1,5 @@
 package com.example.User.Controller;
+import com.example.User.DAO.UpdateCardSettings;
 import com.example.User.DAO.UpdateFreez;
 import com.example.User.Model.Account;
 import com.example.User.Model.Branch;
@@ -262,6 +263,24 @@ public class AccountController {
         }
     }
 
+    // Update Account //
+    @ApiOperation(value = "Update An Account Balance", response = Account.class)
+    @PatchMapping("/UpdateBalance/{id}")
+    public ResponseEntity<String> UpdateBalance(@RequestBody Account account, @PathVariable("id") String id){
+        Optional<Account> dbAccount = accountRepository.findById(id);
+        // Modify the values of the object retrieved from the database
+        if(dbAccount.isPresent()){
+            Account accountToEdit = dbAccount.get();
+            accountToEdit.setBalance(account.getBalance());
+            this.accountRepository.save(accountToEdit);
+            return ResponseEntity.ok( account.getBalance() + " were added to account");
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+
     // freez card //
     @ApiOperation(value = "Update An Account", response = Account.class)
     @PostMapping("/freezCard/{id}")
@@ -277,7 +296,6 @@ public class AccountController {
                 PhysicalCard p = (PhysicalCard) cardToEdit.get(updateFreez.getIndex());
                 p.setStatus(updateFreez.getStatus());
                 cardToEdit.set(updateFreez.getIndex(),p);
-
             }else {
                 System.out.println(cardToEdit);
                 VirtualCard c = (VirtualCard) cardToEdit.get(updateFreez.getIndex());
@@ -297,6 +315,39 @@ public class AccountController {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
+
+
+
+    // update card ATM ONLINE PAYMENT TPE
+    @ApiOperation(value = "Update An Account", response = Account.class)
+    @PostMapping("/updateCardSettings/{id}")
+    public ResponseEntity<String> updateCardSettings(@RequestBody UpdateCardSettings updateCardSettings, @PathVariable("id") String id){
+        Optional<Account> dbAccount = accountRepository.findById(id);
+        // Modify the values of the object retrieved from the database
+        if(dbAccount.isPresent()){
+            Account accountToEdit = dbAccount.get();
+            ArrayList cardToEdit = accountToEdit.getCard();
+            if(updateCardSettings.getType().equals("Physical")){
+                PhysicalCard p = (PhysicalCard) cardToEdit.get(updateCardSettings.getIndex());
+                p.setAtm(updateCardSettings.isAtm());
+                p.setOnlinePayment(updateCardSettings.isOnlinePayment());
+                p.setTpe(updateCardSettings.isTpe());
+                cardToEdit.set(updateCardSettings.getIndex(),p);
+            }else {
+                VirtualCard c = (VirtualCard) cardToEdit.get(updateCardSettings.getIndex());
+                c.setOnlinePayment(updateCardSettings.isOnlinePayment());
+                cardToEdit.set(updateCardSettings.getIndex(),c);
+            }
+
+            this.accountRepository.save(accountToEdit);
+                return ResponseEntity.ok("Card was successfully updated.");
+        }
+        else {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+    }
+
+
 
     // Count all Users //
 //    @PreAuthorize("hasAuthority('ADMIN')")
