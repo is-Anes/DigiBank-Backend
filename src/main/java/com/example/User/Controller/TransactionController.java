@@ -87,8 +87,8 @@ public class TransactionController {
     @ApiOperation(value = "Get Transaction By Account ", response = Transaction.class)
     @GetMapping(value = "getTransactionByAccountNumber/{senderAccountNumber}")
     public ResponseEntity<Map<String, Object>> getTransactionByAccount(@PathVariable(value = "senderAccountNumber") String accountNumber ){
-        List<TransactionDAO> users = userService.queryTransactions(accountNumber);
-        return new ResponseEntity(users, HttpStatus.OK);
+        List<TransactionDAO> transactions = userService.queryTransactions(accountNumber);
+        return new ResponseEntity(transactions, HttpStatus.OK);
     }
 
 
@@ -98,21 +98,9 @@ public class TransactionController {
     @ApiOperation(value = "List All Transactions", response = Transaction.class)
     @GetMapping(value ="/list")
     public ResponseEntity<Map<String, Object>> GetAllCards(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "5") int size) {
-        try {
-            List<Transaction> transaction = new ArrayList<Transaction>();
-            Pageable paging = PageRequest.of(page, size);
-            Page<Transaction> pageTuts;
-            pageTuts = transactionRepository.findAll(paging);
-            transaction = pageTuts.getContent();
-            Map<String, Object> response = new HashMap<>();
-            response.put("Transactions", transaction);
-            response.put("currentPage", pageTuts.getNumber());
-            response.put("totalItems", pageTuts.getTotalElements());
-            response.put("totalPages", pageTuts.getTotalPages());
-            return new ResponseEntity<>(response, HttpStatus.OK);
-        } catch (Exception e) {
-            return new ResponseEntity(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
-        }
+
+        List<TransactionDAO> transactions = userService.listTransactionsAdmin();
+        return new ResponseEntity(transactions, HttpStatus.OK);
     }
 
 }

@@ -1,5 +1,7 @@
 package com.example.User.Service;
 
+import com.example.User.DAO.BeneficiariesDAO.BeneficiariesDAO;
+import com.example.User.DAO.BeneficiariesDAO.BeneficiariesDetails;
 import com.example.User.DAO.TransactionDAO.TransactionDAO;
 import com.example.User.Model.*;
 
@@ -41,11 +43,11 @@ public interface UserService {
 
    public Account getAccountByAccountNumber(String accountNumber);
 
-
-   public List<Transaction> queryTransaction (String accountNumber);
-
-
    public List<TransactionDAO> queryTransactions(String accountNumber);
+
+   public List<TransactionDAO> listTransactionsAdmin();
+
+   public List<BeneficiariesDAO> listBeneficiaries(String id);
 
 
 

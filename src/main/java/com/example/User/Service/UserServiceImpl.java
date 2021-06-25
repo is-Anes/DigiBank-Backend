@@ -1,16 +1,16 @@
 package com.example.User.Service;
+import com.example.User.DAO.BeneficiariesDAO.BeneficiariesDAO;
+import com.example.User.DAO.BeneficiariesDAO.BeneficiariesDetails;
 import com.example.User.DAO.TransactionDAO.TransactionDAO;
 import com.example.User.Model.*;
 import com.example.User.Repository.*;
 import com.mongodb.MongoException;
-import com.mongodb.client.model.Projections;
 import org.bson.Document;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.mongodb.core.aggregation.*;
 import org.springframework.data.mongodb.core.query.Criteria;
-import org.springframework.data.mongodb.core.query.Query;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -56,58 +56,261 @@ public class UserServiceImpl implements UserService{
         return new BCryptPasswordEncoder();
     }
 
-
     @Override
     public Account SaveAccount(Account account) {
         return accountRepository.save(account);
     }
 
-
-
     public List<TransactionDAO> queryTransactions(String accountNumber){
-//        Query query = new Query();
-//        query.addCriteria(new Criteria().orOperator(Criteria.where("receiverAccountNumber").is(accountNumber),Criteria.where("senderAccountNumber").is(accountNumber)));
-//        List<Transaction> users = mongoTemplate.find(query,Transaction.class);
-        GroupOperation groupByCreatedAt = group("createdAt");
-     //   ProjectionOperation groupByID = Aggregation.project("receiverAccountNumber", "Account._id");
 
-      // GroupOperation groupByID = group("receiverAccountNumber").first("receiverAccountNumber").as("TransactionDetails.idTransaction");
-        LookupOperation lookupOperation = LookupOperation.newLookup()
-                .from("Account")
-                .localField("senderAccountNumber")
-                .foreignField("_id")
-                .as("transactionDetails");
+        // Group transaction by date
+        GroupOperation groupByCreatedAt = group("date"). push(SetOperators.SetUnion.arrayAsSet("$$transactionDetails")).as("transactionDetails");
+
+        // map result to render
+        ProjectionOperation projectionOperation =
+                project()
+                .and("amountSent").as("transactionDetails.amountTransaction")
+                .and("_id").as("transactionDetails.idTransaction")
+                        .and("userSender._id").as("transactionDetails.idSender")
+                .and("userSender.firstName").as("transactionDetails.firstNameSender")
+                .and("userSender.lastName").as("transactionDetails.lastNameSender")
+                .and("userSender.avatar").as("transactionDetails.avatarSender")
+                        .and("userReceiver._id").as("transactionDetails.idReceiver")
+                .and("userReceiver.firstName").as("transactionDetails.firstNameReceiver")
+                .and("userReceiver.lastName").as("transactionDetails.lastNameReceiver")
+                .and("userReceiver.avatar").as("transactionDetails.avatarReceiver")
+                .and("createdAt").as("date");
+
         Aggregation aggregation = newAggregation(
+
+                // filter transaction by account number
+                match(
+                        new Criteria().orOperator(Criteria.where("receiverAccountNumber").is(accountNumber),Criteria.where("senderAccountNumber").is(accountNumber))
+                ),
+
+                // account sender
                 l -> new Document("$lookup",
                         new Document("from", mongoTemplate.getCollectionName(Account.class))
                                 .append("let", new Document("senderAccountNumber", new Document("$toObjectId", "$senderAccountNumber")))
                                 .append("pipeline",
                                         Arrays.asList(new Document("$match",
                                                 new Document("$expr",
-                                                        new Document("$eq", Arrays.asList("$_id", "$$senderAccountNumber"))))))
+                                                        new Document("$eq", Arrays.asList("$_id", "$$senderAccountNumber"))))
+                                        ))
                                 .append("as", "transactionDetails")),
-                groupByCreatedAt
+
+                // account receiver
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(Account.class))
+                                .append("let", new Document("receiverAccountNumber", new Document("$toObjectId", "$receiverAccountNumber")))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$eq", Arrays.asList("$_id", "$$receiverAccountNumber"))))
+                                        ))
+                                .append("as", "receiverDetails")),
+
+                // user receiver
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(User.class))
+                                .append("let", new Document("userReceiverId",
+                                        new Document("$map",
+                                                new Document("input", "$receiverDetails")
+                                                        .append("in",
+                                                                new Document("$toObjectId", "$$this.user")
+                                                        )
+                                        )
+                                ))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$in", Arrays.asList("$_id", "$$userReceiverId"))))
+                                        ))
+                                .append("as", "userReceiver")),
+
+                // user sender
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(User.class))
+                                .append("let", new Document("userId",
+                                        new Document("$map",
+                                                new Document("input", "$transactionDetails")
+                                                        .append("in",
+                                                                new Document("$toObjectId", "$$this.user")
+                                                        )
+                                        )))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$in", Arrays.asList("$_id", "$$userId"))))
+                                        ))
+                                .append("as", "userSender")),
+                projectionOperation
+             //   groupByCreatedAt
         );
 
 
-        System.out.println("aaaaaaa"+aggregation);
+
         AggregationResults<TransactionDAO> result = mongoTemplate.aggregate(
                 aggregation, "Transactions", TransactionDAO.class);
         return result.getMappedResults();
 
     }
 
-    public List<Transaction> queryTransaction(String accountNumber){
-        Query query = new Query();
-        query.addCriteria(new Criteria().orOperator(Criteria.where("receiverAccountNumber").is(accountNumber),Criteria.where("senderAccountNumber").is(accountNumber)));
-        List<Transaction> users = mongoTemplate.find(query,Transaction.class);
+    public List<TransactionDAO> listTransactionsAdmin(){
 
-        return users;
+        // Group transaction by date
+        GroupOperation groupByCreatedAt = group("date").push("transactionDetails").as("transactionDetails");
+
+        // map result to render
+        ProjectionOperation projectionOperation =
+                project()
+                        .and("amountSent").as("transactionDetails.amountTransaction")
+                        .and("_id").as("transactionDetails.idTransaction")
+                        .and("userSender.firstName").as("transactionDetails.firstNameSender")
+                        .and("userSender.lastName").as("transactionDetails.lastNameSender")
+                        .and("userSender.avatar").as("transactionDetails.avatarSender")
+                        .and("userReceiver.firstName").as("transactionDetails.firstNameReceiver")
+                        .and("userReceiver.lastName").as("transactionDetails.lastNameReceiver")
+                        .and("userReceiver.avatar").as("transactionDetails.avatarReceiver")
+                        .and("createdAt").as("date");
+
+        Aggregation aggregation = newAggregation(
+
+                // account sender
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(Account.class))
+                                .append("let", new Document("senderAccountNumber", new Document("$toObjectId", "$senderAccountNumber")))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$eq", Arrays.asList("$_id", "$$senderAccountNumber"))))
+                                        ))
+                                .append("as", "transactionDetails")),
+
+                // account receiver
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(Account.class))
+                                .append("let", new Document("receiverAccountNumber", new Document("$toObjectId", "$receiverAccountNumber")))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$eq", Arrays.asList("$_id", "$$receiverAccountNumber"))))
+                                        ))
+                                .append("as", "receiverDetails")),
+
+                // user receiver
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(User.class))
+                                .append("let", new Document("userReceiverId",
+                                        new Document("$map",
+                                                new Document("input", "$receiverDetails")
+                                                        .append("in",
+                                                                new Document("$toObjectId", "$$this.user")
+                                                        )
+                                        )
+                                ))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$in", Arrays.asList("$_id", "$$userReceiverId"))))
+                                        ))
+                                .append("as", "userReceiver")),
+
+                // user sender
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(User.class))
+                                .append("let", new Document("userId",
+                                        new Document("$map",
+                                                new Document("input", "$transactionDetails")
+                                                        .append("in",
+                                                                new Document("$toObjectId", "$$this.user")
+                                                        )
+                                        )
+                                ))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$in", Arrays.asList("$_id", "$$userId"))))
+                                        ))
+                                .append("as", "userSender")),
+                projectionOperation
+        );
+
+
+
+        AggregationResults<TransactionDAO> result = mongoTemplate.aggregate(
+                aggregation, "Transactions", TransactionDAO.class);
+        return result.getMappedResults();
 
     }
 
+    public List<BeneficiariesDAO> listBeneficiaries(String id){
+
+        // map result to render
+        ProjectionOperation projectionOperation =
+                project()
+                        .and("beneficiariesDetials.accountNumber").as("beneficiariesDetials.accountNumber")
+                        .and("beneficiariesDetials.branch").as("beneficiariesDetials.branch")
+                        .and("userBeneficieries.firstName").as("beneficiariesDetials.firstName")
+                        .and("userBeneficieries.lastName").as("beneficiariesDetials.lastName")
+                        .and("userBeneficieries.avatar").as("beneficiariesDetials.avatar");
+
+        Aggregation aggregation = newAggregation(
+
+                // filter beneficiaries by id account
+                match(
+                        Criteria.where("_id").is(id)
+                ),
+
+                // account beneficiaries
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(Account.class))
+
+                                .append("let", new Document("beneficiariesId",
 
 
+                                        new Document("$map",
+                                                new Document("input", "$beneficiaries")
+                                                        .append("in",
+                                                                new Document("$toObjectId", "$$this")
+                                                        )
+                                        )
+
+                                       ))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$in", Arrays.asList("$_id", "$$beneficiariesId"))))
+                                        ))
+                                .append("as", "beneficiariesDetials")),
+
+                // user receiver
+                l -> new Document("$lookup",
+                        new Document("from", mongoTemplate.getCollectionName(User.class))
+                                .append("let", new Document("userReceiverId",
+
+                                        new Document("$map",
+                                                new Document("input", "$beneficiariesDetials")
+                                                        .append("in",
+                                                                new Document("$toObjectId", "$$this.user")
+                                                        )
+                                        )
+                                ))
+                                .append("pipeline",
+                                        Arrays.asList(new Document("$match",
+                                                new Document("$expr",
+                                                        new Document("$in", Arrays.asList("$_id", "$$userReceiverId"))))
+                                        ))
+                                .append("as", "userBeneficieries")),
+                projectionOperation
+        );
+
+
+
+        AggregationResults<BeneficiariesDAO> result = mongoTemplate.aggregate(
+                aggregation, "Account", BeneficiariesDAO.class);
+        return result.getMappedResults();
+    }
 
     @Override
     public Transaction saveTransaction(Transaction transaction) {

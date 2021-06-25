@@ -1,4 +1,6 @@
 package com.example.User.Controller;
+import com.example.User.DAO.BeneficiariesDAO.BeneficiariesDAO;
+import com.example.User.DAO.BeneficiariesDAO.BeneficiariesDetails;
 import com.example.User.DAO.UpdateCardSettings;
 import com.example.User.DAO.UpdateFreez;
 import com.example.User.Model.Account;
@@ -16,10 +18,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
-import org.apache.commons.lang3.ArrayUtils;
 
 import javax.validation.ConstraintViolationException;
 import java.util.*;
@@ -187,6 +187,15 @@ public class AccountController {
         response.put("user",accountFound.getUser());
         response.put("card",accountFound.getCard());
         return new ResponseEntity(response, HttpStatus.OK);
+    }
+
+    // get beneficiaries by Account id
+    @ApiOperation(value = "Get beneficiaries By Account Id", response = Account.class)
+    @GetMapping(value = "getBeneficiariesByAccountId/{id}")
+    public ResponseEntity<Map<String, Object>> getBeneficiariesByAccountId(@PathVariable(value = "id") String id ){
+
+        List<BeneficiariesDAO> transactions = userService.listBeneficiaries(id);
+        return new ResponseEntity(transactions, HttpStatus.OK);
     }
 
 
