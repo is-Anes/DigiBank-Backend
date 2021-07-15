@@ -88,6 +88,7 @@ public class AccountController {
             account.setBeneficiaries(new ArrayList());
             User UserToUpdate = userService.getUserById(id);
             account.setUser(UserToUpdate.getId());
+            account.setBalance(100);
             accountRepository.save(account);
             UserToUpdate.setAcountVerified(true);
             userRepository.save(UserToUpdate);

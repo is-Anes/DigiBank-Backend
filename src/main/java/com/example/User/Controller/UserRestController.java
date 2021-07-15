@@ -108,6 +108,7 @@ public class UserRestController {
                             user.setAcountVerified(kycPhotos.isAcountVerified());
                             user.setMailVerified(kycPhotos.isMailVerified());
                             user.setPhoneVerified(kycPhotos.isPhoneVerified());
+                            user.setRoles(kycPhotos.getRoles());
                             //save
                             User userAdded = userRepository.save(user);
 
