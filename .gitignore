@@ -31,3 +31,33 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Maven ###
+.mvn/
+mvnw
+mvnw.cmd
+
+### Application ###
+*.log
+*.jar
+*.war
+*.ear
+*.class
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### Ignore weird image files ###
+**/DeveloperAvatar.jpg
+**/DownloadsAvatar.jpg
+**/Macintosh HD/**
+**/Users/macbookpro/**
+*DeveloperAvatar.jpg
+*DownloadsAvatar.jpg
+"Macintosh HD\\Users\\macbookpro\\Downloads\\DeveloperAvatar.jpg"
+"\\Users\\macbookpro\\DownloadsAvatar.jpg"
+"\\Users\\macbookpro\\Downloads\\DeveloperAvatar.jpg"
+
+### META-INF (if not needed) ###
+META-INF/
